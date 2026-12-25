@@ -39,7 +39,7 @@ exports.handler = async (event) => {
   const category = (params.category || "coffee").replace(/[^a-z0-9_-]/gi, "");
   const language = (params.language || "ko").replace(/[^a-z-]/gi, "");
 
-  let targetUrl = `${BASE_URL}/runs`;
+  let targetUrl = `${BASE_URL}/runs?language=${encodeURIComponent(language)}`;
   if (action === "rankings") {
     targetUrl = `${BASE_URL}/categories/${encodeURIComponent(category)}/rankings?language=${encodeURIComponent(language)}`;
   } else if (action === "questions") {
