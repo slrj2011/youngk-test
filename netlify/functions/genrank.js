@@ -1,8 +1,25 @@
 // Netlify Serverless Function: Safe proxy for GenRank.com API v2
 // Keeps GENRANK_API_KEY on the server only (set in Netlify Environment Variables).
-// Never hardcode API keys in this file or in client HTML/JS.
 
 const BASE_URL = "https://www.genrank.com/api/v2";
+
+async function tryFetch(url, extraHeaders) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+  try {
+    const res = await fetch(url, {
+      method: "GET",
+      headers: { Accept: "application/json", ...extraHeaders },
+      signal: controller.signal,
+    });
+    clearTimeout(timeout);
+    const text = await res.text();
+    return { res, text };
+  } catch (err) {
+    clearTimeout(timeout);
+    throw err;
+  }
+}
 
 exports.handler = async (event) => {
   const headers = {
@@ -16,18 +33,7 @@ exports.handler = async (event) => {
     return { statusCode: 204, headers, body: "" };
   }
 
-  const apiKey = process.env.GENRANK_API_KEY;
-  if (!apiKey) {
-    return {
-      statusCode: 503,
-      headers,
-      body: JSON.stringify({
-        error: "GENRANK_API_KEY_MISSING",
-        message: "Netlify 환경 변수에 GENRANK_API_KEY가 아직 설정되지 않았습니다.",
-      }),
-    };
-  }
-
+  const rawKey = (process.env.GENRANK_API_KEY || "").trim();
   const params = event.queryStringParameters || {};
   const action = params.action || "runs";
   const category = (params.category || "coffee").replace(/[^a-z0-9_-]/gi, "");
@@ -42,42 +48,39 @@ exports.handler = async (event) => {
     targetUrl = `${BASE_URL}/categories?language=${encodeURIComponent(language)}`;
   }
 
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 8000);
+  const attempts = rawKey
+    ? [
+        { Authorization: `Bearer ${rawKey}` },
+        { "X-API-Key": rawKey },
+        {},
+      ]
+    : [{}];
 
   try {
-    const res = await fetch(targetUrl, {
-      method: "GET",
-      headers: {
-        Accept: "application/json",
-        Authorization: `Bearer ${apiKey}`,
-        "X-API-Key": apiKey,
-      },
-      signal: controller.signal,
-    });
-    clearTimeout(timeout);
-
-    const text = await res.text();
-    if (!res.ok) {
-      return {
-        statusCode: res.status,
-        headers,
-        body: JSON.stringify({
-          error: "UPSTREAM_ERROR",
-          status: res.status,
-          source: targetUrl,
-          message: `GenRank.com API 응답 오류 (${res.status})`,
-        }),
-      };
+    let last = null;
+    for (const h of attempts) {
+      const result = await tryFetch(targetUrl, h);
+      last = result;
+      if (result.res.ok) {
+        return { statusCode: 200, headers, body: result.text };
+      }
+      if (result.res.status !== 401 && result.res.status !== 403) {
+        break;
+      }
     }
 
     return {
-      statusCode: 200,
+      statusCode: last ? last.res.status : 502,
       headers,
-      body: text,
+      body: JSON.stringify({
+        error: "UPSTREAM_ERROR",
+        status: last ? last.res.status : 502,
+        source: targetUrl,
+        detail: last ? last.text.slice(0, 300) : "",
+        message: `GenRank.com API 응답 오류 (${last ? last.res.status : 502})`,
+      }),
     };
   } catch (err) {
-    clearTimeout(timeout);
     const isTimeout = err && err.name === "AbortError";
     return {
       statusCode: isTimeout ? 504 : 502,
