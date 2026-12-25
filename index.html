@@ -1,0 +1,2052 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>영크크 vs 늙크크 판독기 | GenRank.com</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <!-- Pretendard Font -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <!-- Google Identity Services (실제 Google OAuth 연동용 - GOOGLE_CLIENT_ID 설정 시 활성화) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            ink: '#0D0D12',
+            card: '#16161F',
+            cardBorder: '#262635',
+            limeNeon: '#C8FF00',
+            violetNeon: '#7C3AED',
+            danger: '#FF3B5C',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    input {
+      user-select: text;
+    }
+    body {
+      background-color: #07070A;
+      color: #F8FAFC;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    /* 9:16 모바일 프레임 중앙 정렬 (데스크톱 대응) */
+    .app-frame {
+      width: 100%;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(124, 58, 237, 0.22), transparent 40%),
+        radial-gradient(circle at 85% 90%, rgba(200, 255, 0, 0.14), transparent 38%),
+        #0D0D12;
+    }
+    @media (min-width: 480px) {
+      .app-frame {
+        max-width: 420px;
+        min-height: min(844px, 94dvh);
+        height: min(844px, 94dvh);
+        border-radius: 32px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(200, 255, 0, 0.06);
+        overflow-y: auto;
+      }
+    }
+
+    .app-frame::-webkit-scrollbar { display: none; }
+    .app-frame { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* PLAY 버튼 글로우 펄스 */
+    @keyframes pulseGlow {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(200, 255, 0, 0.45);
+      }
+      50% {
+        transform: scale(1.025);
+        box-shadow: 0 0 24px 4px rgba(200, 255, 0, 0.28);
+      }
+    }
+    .btn-bouncy { animation: pulseGlow 2.2s ease-in-out infinite; }
+    .btn-bouncy:active { transform: scale(0.96); }
+
+    /* 티어 프리뷰 웨이브 */
+    @keyframes tierHop {
+      0%, 100% { opacity: 0.55; transform: translateY(0); }
+      50% { opacity: 1; transform: translateY(-4px); }
+    }
+    .tier-step-1 { animation: tierHop 2.4s ease-in-out infinite 0s; }
+    .tier-step-2 { animation: tierHop 2.4s ease-in-out infinite 0.35s; }
+    .tier-step-3 { animation: tierHop 2.4s ease-in-out infinite 0.7s; }
+    .tier-step-4 { animation: tierHop 2.4s ease-in-out infinite 1.05s; }
+
+    /* 정답 네온 라임 플래시 */
+    @keyframes limeFlash {
+      0% { box-shadow: inset 0 0 0 0 rgba(200, 255, 0, 0); }
+      30% { box-shadow: inset 0 0 90px 10px rgba(200, 255, 0, 0.35); }
+      100% { box-shadow: inset 0 0 0 0 rgba(200, 255, 0, 0); }
+    }
+    .flash-lime { animation: limeFlash 0.55s ease-out; }
+
+    /* 오답 흔들림 애니메이션 */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      15% { transform: translateX(-8px) rotate(-0.6deg); }
+      30% { transform: translateX(8px) rotate(0.6deg); }
+      45% { transform: translateX(-6px); }
+      60% { transform: translateX(6px); }
+      75% { transform: translateX(-3px); }
+      90% { transform: translateX(3px); }
+    }
+    .shake { animation: shake 0.45s cubic-bezier(.36,.07,.19,.97) both; }
+
+    /* 붉은 도장 스탬프 */
+    @keyframes stampSlam {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(2.1) rotate(-14deg); }
+      60% { opacity: 1; transform: translate(-50%, -50%) scale(0.95) rotate(-10deg); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-10deg); }
+    }
+    .stamp-active { animation: stampSlam 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    /* 카드 등장 */
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .card-in { animation: cardIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    /* 모달 등장 */
+    @keyframes modalUp {
+      from { opacity: 0; transform: translateY(24px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-in { animation: modalUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    /* 토스트 팝업 */
+    @keyframes toastPop {
+      0% { opacity: 0; transform: translate(-50%, 14px) scale(0.9); }
+      15% { opacity: 1; transform: translate(-50%, 0) scale(1.04); }
+      25% { transform: translate(-50%, 0) scale(1); }
+      85% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -10px) scale(0.96); }
+    }
+    .toast-active { animation: toastPop 1.05s ease forwards; }
+
+    /* 진화 배지 글로우 */
+    .badge-glow-lime { box-shadow: 0 0 18px rgba(200, 255, 0, 0.35); }
+    .badge-glow-violet { box-shadow: 0 0 18px rgba(124, 58, 237, 0.4); }
+
+    .score-bar-fill { transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    .screen { display: none; }
+    .screen.active { display: flex; }
+
+    .modal-overlay {
+      display: none;
+    }
+    .modal-overlay.active {
+      display: flex;
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center min-h-[100dvh] sm:py-5">
+  <!-- 9:16 모바일 앱 프레임 -->
+  <main id="appFrame" class="app-frame relative flex flex-col justify-between p-5 select-none overflow-hidden">
+
+    <!-- 오답 시 찍히는 붉은 도장 -->
+    <div
+      id="failStamp"
+      class="hidden pointer-events-none fixed left-1/2 top-1/2 z-50 px-6 py-3 rounded-2xl border-4 border-danger bg-ink/85 text-danger font-black text-2xl tracking-tight shadow-[0_0_30px_rgba(255,59,92,0.5)] whitespace-nowrap"
+    >
+      밤티 / 줴줴이야(GG)
+    </div>
+
+    <!-- 상단 공통 유틸 바 (한 줄 유지) -->
+    <header class="flex items-center justify-between gap-2 z-20 mb-2">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span class="inline-block w-2 h-2 rounded-full bg-limeNeon shadow-[0_0_10px_#C8FF00]"></span>
+        <span class="text-[11px] font-extrabold tracking-wider text-zinc-300 uppercase">GenRank</span>
+      </div>
+
+      <div class="flex items-center gap-1.5 min-w-0">
+        <!-- 로그인/프로필 버튼 -->
+        <button
+          id="headerUserBtn"
+          type="button"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold text-white hover:bg-white/15 active:scale-95 transition max-w-[138px] shrink"
+        >
+          <span id="headerUserAvatar" class="w-4 h-4 rounded-full bg-white flex items-center justify-center shrink-0 overflow-hidden">
+            <!-- Google G mini icon -->
+            <svg class="w-3 h-3" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+              <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+            </svg>
+          </span>
+          <span id="headerUserName" class="truncate">로그인</span>
+        </button>
+
+        <!-- 랭킹 모달 열기 버튼 -->
+        <button
+          id="openRankingBtn"
+          type="button"
+          aria-label="랭킹 보기"
+          class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-violetNeon/20 border border-violetNeon/45 text-[11px] font-extrabold text-violet-200 hover:bg-violetNeon/30 active:scale-95 transition shrink-0"
+        >
+          <span>🏆</span>
+          <span id="headerRankBadge" class="tabular-nums">랭킹</span>
+        </button>
+
+        <!-- 효과음 토글 -->
+        <button
+          id="soundToggleBtn"
+          type="button"
+          aria-label="효과음 켜기/끄기"
+          class="flex items-center justify-center w-8 h-7 rounded-full bg-white/5 border border-white/10 text-xs font-semibold text-zinc-300 hover:bg-white/10 active:scale-95 transition shrink-0"
+        >
+          <span id="soundIcon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- 1. 시작 화면 (Start Screen)                 -->
+    <!-- ========================================== -->
+    <section id="startScreen" class="screen active flex-col flex-1 justify-between py-2">
+      <div class="flex flex-col items-center text-center mt-2">
+        <!-- 데이터 상태 알약 배지 -->
+        <div
+          id="apiStatusPill"
+          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violetNeon/20 border border-violetNeon/50 text-violet-200 text-[11px] font-bold mb-4"
+        >
+          <span id="apiStatusDot" class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+          <span id="apiStatusText">DEMO 데이터 모드</span>
+        </div>
+
+        <!-- 메인 타이틀 -->
+        <h1 class="text-[2rem] leading-[1.16] font-black tracking-tight text-white mb-2.5">
+          <span class="text-limeNeon">영크크</span> vs <span class="text-violet-400">늙크크</span><br />판독기
+        </h1>
+
+        <!-- 서브타이틀 -->
+        <p class="text-[0.9rem] leading-relaxed text-zinc-300 max-w-[270px] mb-5">
+          ChatGPT·Gemini·Claude가<br />더 높게 추천한 브랜드는?
+        </p>
+
+        <!-- 로그인 상태별 프로필 & 내 랭킹 카드 -->
+        <div id="startAuthCard" class="w-full mb-4">
+          <!-- 로그아웃 상태 -->
+          <div id="startLoggedOutBox" class="w-full p-3.5 rounded-2xl bg-card/90 border border-cardBorder flex flex-col gap-2.5">
+            <p class="text-[11px] font-semibold text-zinc-400">
+              Google 로그인하고 <span class="text-limeNeon font-bold">이름·최고기록·랭킹</span>을 남겨보세요
+            </p>
+            <button
+              id="startGoogleLoginBtn"
+              type="button"
+              class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-zinc-100 active:scale-[0.98] transition text-zinc-900 font-extrabold text-sm flex items-center justify-center gap-2.5 shadow-md"
+            >
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+                <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+              </svg>
+              <span>Google 계정으로 로그인</span>
+            </button>
+          </div>
+
+          <!-- 로그인 상태 -->
+          <div id="startLoggedInBox" class="hidden w-full p-3.5 rounded-2xl bg-gradient-to-r from-violetNeon/20 via-card to-limeNeon/10 border border-limeNeon/35 flex items-center justify-between gap-3 text-left">
+            <div class="flex items-center gap-3 min-w-0">
+              <div id="startUserAvatar" class="w-10 h-10 rounded-full bg-violetNeon text-white font-black text-base flex items-center justify-center shrink-0 overflow-hidden border border-limeNeon/60">
+                U
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span id="startUserName" class="text-sm font-black text-white truncate">사용자</span>
+                  <span class="px-1.5 py-0.5 rounded bg-limeNeon/20 text-limeNeon text-[9px] font-black shrink-0">Google</span>
+                </div>
+                <p id="startUserStats" class="text-[11px] font-semibold text-zinc-300 mt-0.5">
+                  최고 0연승 · 아직 기록 없음
+                </p>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-[10px] font-bold text-zinc-400">내 랭킹</div>
+              <div id="startUserRank" class="text-lg font-black text-limeNeon tabular-nums leading-tight">-</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 티어 사다리 프리뷰 -->
+        <div class="w-full bg-card/90 border border-cardBorder rounded-2xl p-3.5 mb-4">
+          <p class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-2.5">연승할수록 진화하는 내 감각</p>
+          <div class="flex items-center justify-between gap-1 text-[11px] font-extrabold">
+            <div class="tier-step-1 flex-1 py-2 px-1 rounded-xl bg-zinc-800/80 text-zinc-400 border border-white/5">
+              <div class="text-base mb-0.5">🦕</div>
+              <div>늙크크</div>
+            </div>
+            <span class="text-zinc-600 text-[10px]">→</span>
+            <div class="tier-step-2 flex-1 py-2 px-1 rounded-xl bg-blue-950/60 text-blue-300 border border-blue-500/20">
+              <div class="text-base mb-0.5">🙂</div>
+              <div>평범</div>
+            </div>
+            <span class="text-zinc-600 text-[10px]">→</span>
+            <div class="tier-step-3 flex-1 py-2 px-1 rounded-xl bg-violetNeon/25 text-violet-200 border border-violetNeon/40">
+              <div class="text-base mb-0.5">🔥</div>
+              <div>영크크</div>
+            </div>
+            <span class="text-zinc-600 text-[10px]">→</span>
+            <div class="tier-step-4 flex-1 py-2 px-1 rounded-xl bg-limeNeon/15 text-limeNeon border border-limeNeon/40">
+              <div class="text-base mb-0.5">🤖</div>
+              <div>AI 그 자체</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 룰 요약 칩 -->
+        <div class="flex flex-wrap justify-center gap-1.5 text-[11px] text-zinc-300 mb-3">
+          <span class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10">⏱ 5초 안에 선택</span>
+          <span class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10">🏆 실시간 랭킹</span>
+          <span class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10">📸 결과 카드 공유</span>
+        </div>
+      </div>
+
+      <!-- 하단 PLAY 버튼 & 랭킹 보기 -->
+      <div class="flex flex-col gap-2.5 mt-auto">
+        <button
+          id="startGameBtn"
+          type="button"
+          class="btn-bouncy w-full py-4 rounded-2xl bg-limeNeon text-ink font-black text-xl tracking-wide shadow-lg flex items-center justify-center gap-2"
+        >
+          <span>PLAY</span>
+          <span class="text-xl">→</span>
+        </button>
+
+        <button
+          id="startRankingBtn"
+          type="button"
+          class="w-full py-2.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-200 font-bold text-xs flex items-center justify-center gap-1.5 active:scale-[0.98] transition"
+        >
+          <span>🏆</span>
+          <span>TOP 100 랭킹 보기</span>
+          <span id="startTopPreview" class="text-limeNeon font-extrabold"></span>
+        </button>
+
+        <p class="text-center text-[10px] text-zinc-500 font-medium">
+          GenRank.com AI 브랜드 순위 맞추기 · 9:16 Reels Edition
+        </p>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 2. 게임 플레이 화면 (Gameplay Screen)       -->
+    <!-- ========================================== -->
+    <section id="gameScreen" class="screen flex-col flex-1 justify-between py-1">
+      <!-- 상단 HUD -->
+      <div class="w-full space-y-2.5">
+        <!-- 현재 플레이어 & 최고기록 바 -->
+        <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-[11px]">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span id="gamePlayerEmoji" class="text-xs">👤</span>
+            <span id="gamePlayerName" class="font-extrabold text-zinc-100 truncate">게스트</span>
+          </div>
+          <span id="gamePlayerRankInfo" class="font-bold text-zinc-400 tabular-nums shrink-0">랭킹 기록 중</span>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <!-- 연승 카운터 -->
+          <div class="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-card border border-cardBorder">
+            <span class="text-xs font-bold text-zinc-400">연승</span>
+            <span id="streakCount" class="text-xl font-black text-limeNeon tabular-nums">0</span>
+          </div>
+
+          <!-- 진화 티어 배지 -->
+          <div id="liveTierBadge" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-zinc-800/90 border border-white/10 text-xs font-extrabold text-zinc-200 transition-all">
+            <span id="liveTierEmoji">🦕</span>
+            <span id="liveTierName">늙크크</span>
+          </div>
+        </div>
+
+        <!-- 5.0초 카운트다운 타이머 바 -->
+        <div class="w-full">
+          <div class="flex justify-between items-center text-[11px] font-bold mb-1.5 px-0.5">
+            <span class="text-zinc-400">AI 추천 지수 더 높은 쪽을 탭!</span>
+            <span id="timerText" class="text-limeNeon tabular-nums font-black">5.0s</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden p-[2px]">
+            <div
+              id="timerBar"
+              class="h-full rounded-full bg-gradient-to-r from-violetNeon via-limeNeon to-limeNeon transition-[width] duration-75 ease-linear"
+              style="width: 100%;"
+            ></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 중앙 브랜드 대결 영역 -->
+      <div class="flex-1 flex flex-col justify-center my-4">
+        <div class="flex justify-center mb-3">
+          <span
+            id="categoryBadge"
+            class="px-4 py-1.5 rounded-full bg-violetNeon/20 border border-violetNeon/45 text-violet-200 text-xs font-extrabold tracking-wide"
+          >
+            ☕ 커피/카페
+          </span>
+        </div>
+
+        <div class="relative flex flex-col gap-3">
+          <!-- 상단 브랜드 카드 A -->
+          <button
+            id="cardA"
+            type="button"
+            data-side="A"
+            class="brand-card group relative w-full min-h-[152px] p-5 rounded-3xl bg-card border-2 border-cardBorder hover:border-limeNeon/60 active:scale-[0.985] transition-all flex flex-col justify-between text-left overflow-hidden"
+          >
+            <div class="flex items-start justify-between w-full gap-3">
+              <div>
+                <div id="catA" class="inline-block px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[10px] font-bold text-zinc-300 mb-1.5">커피/카페</div>
+                <div id="nameA" class="text-2xl font-black text-white tracking-tight leading-tight">스타벅스</div>
+              </div>
+              <div id="badgeA" class="hidden px-2.5 py-1 rounded-full text-[11px] font-black shrink-0"></div>
+            </div>
+
+            <div class="w-full mt-4">
+              <div id="hintA" class="text-xs font-semibold text-zinc-500 flex items-center justify-between">
+                <span>탭해서 선택하기</span>
+                <span class="text-zinc-600 group-hover:text-limeNeon transition">GenRank ?</span>
+              </div>
+              <div id="scoreWrapA" class="hidden">
+                <div class="flex items-baseline justify-between mb-1.5">
+                  <span class="text-[11px] font-bold text-zinc-400">GenRank 지수</span>
+                  <span id="scoreA" class="text-2xl font-black text-white tabular-nums">0.0점</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
+                  <div id="barA" class="score-bar-fill h-full rounded-full bg-limeNeon" style="width: 0%;"></div>
+                </div>
+              </div>
+            </div>
+          </button>
+
+          <!-- 중앙 VS 배지 -->
+          <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 pointer-events-none">
+            <div class="w-12 h-12 rounded-full bg-ink border-2 border-limeNeon shadow-[0_0_20px_rgba(200,255,0,0.35)] flex items-center justify-center font-black text-sm text-limeNeon tracking-tight">
+              VS
+            </div>
+          </div>
+
+          <!-- 하단 브랜드 카드 B -->
+          <button
+            id="cardB"
+            type="button"
+            data-side="B"
+            class="brand-card group relative w-full min-h-[152px] p-5 rounded-3xl bg-card border-2 border-cardBorder hover:border-limeNeon/60 active:scale-[0.985] transition-all flex flex-col justify-between text-left overflow-hidden"
+          >
+            <div class="flex items-start justify-between w-full gap-3">
+              <div>
+                <div id="catB" class="inline-block px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[10px] font-bold text-zinc-300 mb-1.5">커피/카페</div>
+                <div id="nameB" class="text-2xl font-black text-white tracking-tight leading-tight">메가MGC커피</div>
+              </div>
+              <div id="badgeB" class="hidden px-2.5 py-1 rounded-full text-[11px] font-black shrink-0"></div>
+            </div>
+
+            <div class="w-full mt-4">
+              <div id="hintB" class="text-xs font-semibold text-zinc-500 flex items-center justify-between">
+                <span>탭해서 선택하기</span>
+                <span class="text-zinc-600 group-hover:text-limeNeon transition">GenRank ?</span>
+              </div>
+              <div id="scoreWrapB" class="hidden">
+                <div class="flex items-baseline justify-between mb-1.5">
+                  <span class="text-[11px] font-bold text-zinc-400">GenRank 지수</span>
+                  <span id="scoreB" class="text-2xl font-black text-white tabular-nums">0.0점</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
+                  <div id="barB" class="score-bar-fill h-full rounded-full bg-violetNeon" style="width: 0%;"></div>
+                </div>
+              </div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- 하단 출처 노트 -->
+      <div id="footerSourceNote" class="text-center text-[11px] text-zinc-500 font-medium pb-1">
+        GPT · Gemini · Claude · 네이버 AI 브리핑 평균 (DEMO)
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 3. 결과 카드 화면 (Instagram Story Ready)  -->
+    <!-- ========================================== -->
+    <section id="resultScreen" class="screen flex-col flex-1 justify-between py-2">
+      <div class="relative w-full rounded-[28px] p-5 bg-gradient-to-b from-[#1A162B] via-[#13131C] to-[#0E1310] border border-white/15 shadow-2xl overflow-hidden flex flex-col justify-between my-auto">
+        <div class="absolute -top-12 -right-12 w-36 h-36 rounded-full bg-limeNeon/20 blur-2xl pointer-events-none"></div>
+        <div class="absolute -bottom-12 -left-12 w-36 h-36 rounded-full bg-violetNeon/30 blur-2xl pointer-events-none"></div>
+
+        <!-- 카드 헤더 -->
+        <div class="relative flex items-center justify-between mb-3">
+          <span class="text-[11px] font-extrabold tracking-wider text-limeNeon uppercase">GenRank.com</span>
+          <span id="resultRankPill" class="px-2.5 py-1 rounded-full bg-limeNeon/15 border border-limeNeon/40 text-[10px] font-black text-limeNeon tabular-nums">🏆 랭킹 -위</span>
+        </div>
+
+        <!-- 최종 등급 & 밈 문구 -->
+        <div class="relative text-center my-1.5">
+          <div id="resultEmoji" class="text-5xl mb-1.5 drop-shadow-lg">🔥</div>
+          <p id="resultPlayerLabel" class="text-xs font-bold text-zinc-300 mb-0.5">게스트님의 AI 감각</p>
+          <h2 id="resultTierTitle" class="text-2xl font-black tracking-tight text-white mb-2">영크크 상위 8%</h2>
+
+          <div class="flex items-center justify-center gap-1.5 flex-wrap mb-2.5">
+            <span id="resultStreakText" class="px-3.5 py-1 rounded-full bg-limeNeon text-ink text-xs font-black">이번 6연승</span>
+            <span id="resultNewRecordBadge" class="hidden px-2.5 py-1 rounded-full bg-violetNeon text-white text-[10px] font-black">✨ 신기록!</span>
+          </div>
+
+          <p id="resultComment" class="text-xs font-medium text-zinc-300 leading-relaxed max-w-[260px] mx-auto">
+            아, 이런 걸로 피곤하고 싶지 않다...
+          </p>
+        </div>
+
+        <!-- 가장 헷갈렸던 대결 비교 박스 -->
+        <div id="missedBox" class="relative mt-4 p-3.5 rounded-2xl bg-black/45 border border-white/10">
+          <div class="flex items-center justify-between mb-2">
+            <span id="missedBoxTitle" class="text-[11px] font-extrabold text-rose-400">💥 가장 헷갈렸던 대결</span>
+            <span id="missedCategory" class="text-[10px] font-bold text-zinc-400 bg-white/5 px-2 py-0.5 rounded-full">커피/카페</span>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-limeNeon/10 border border-limeNeon/30">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-sm">👑</span>
+                <span id="missedWinnerName" class="text-xs font-black text-white truncate">스타벅스</span>
+              </div>
+              <span id="missedWinnerScore" class="text-xs font-black text-limeNeon tabular-nums shrink-0">94.6점</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-rose-500/10 border border-rose-500/30">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-sm">💀</span>
+                <span id="missedLoserName" class="text-xs font-bold text-zinc-200 truncate">이디야커피</span>
+              </div>
+              <span id="missedLoserScore" class="text-xs font-black text-rose-400 tabular-nums shrink-0">74.8점</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 미니 TOP 3 랭킹 -->
+        <div class="relative mt-3.5 p-3 rounded-2xl bg-white/[0.04] border border-white/10">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] font-extrabold text-zinc-300 tracking-wide">🏆 실시간 TOP 3</span>
+            <button id="resultOpenFullRankBtn" type="button" class="text-[10px] font-bold text-limeNeon hover:underline">전체 보기 →</button>
+          </div>
+          <div id="resultTop3List" class="space-y-1.5 text-xs"></div>
+        </div>
+
+        <!-- 게스트 로그인 유도 배너 -->
+        <button
+          id="resultSaveRankLoginBtn"
+          type="button"
+          class="hidden relative mt-3 w-full py-2 px-3 rounded-xl bg-white text-zinc-900 text-[11px] font-extrabold flex items-center justify-center gap-1.5 hover:bg-zinc-100 active:scale-[0.98] transition"
+        >
+          <span>G</span>
+          <span>Google 로그인해서 이 기록 랭킹에 저장하기</span>
+        </button>
+
+        <!-- 워터마크 -->
+        <div class="relative flex items-center justify-between mt-3.5 pt-2.5 border-t border-white/10 text-[10px] text-zinc-400 font-semibold">
+          <span>영크크 vs 늙크크 판독기</span>
+          <span>#GenRank #AI추천순위</span>
+        </div>
+      </div>
+
+      <!-- 하단 액션 버튼 -->
+      <div class="grid grid-cols-2 gap-2.5 mt-3">
+        <button
+          id="shareBtn"
+          type="button"
+          class="py-3.5 rounded-2xl bg-violetNeon hover:bg-violet-600 active:scale-[0.98] transition text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-lg"
+        >
+          <span>📋</span>
+          <span>결과 복사</span>
+        </button>
+        <button
+          id="retryBtn"
+          type="button"
+          class="py-3.5 rounded-2xl bg-limeNeon hover:brightness-105 active:scale-[0.98] transition text-ink font-black text-sm flex items-center justify-center gap-1.5"
+        >
+          <span>🔄</span>
+          <span>다시 도전</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- 모달 1: Google 로그인 모달                  -->
+    <!-- ========================================== -->
+    <div id="loginModal" class="modal-overlay fixed inset-0 z-50 bg-black/75 backdrop-blur-sm items-center justify-center p-4">
+      <div class="modal-in w-full max-w-[360px] rounded-3xl bg-[#16161F] border border-white/15 p-5 shadow-2xl">
+        <div class="flex items-start justify-between mb-3">
+          <div>
+            <h3 class="text-lg font-black text-white flex items-center gap-2">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+                <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+              </svg>
+              <span>Google 로그인</span>
+            </h3>
+            <p class="text-[11px] text-zinc-400 mt-1">로그인하면 내 이름과 최고 연승이 랭킹에 등록됩니다.</p>
+          </div>
+          <button type="button" data-close-modal="loginModal" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-zinc-300 font-bold text-sm">✕</button>
+        </div>
+
+        <!-- 실제 Google Identity Services 버튼 컨테이너 (GOOGLE_CLIENT_ID 설정 시 표시) -->
+        <div id="gisButtonContainer" class="hidden my-3 flex justify-center"></div>
+
+        <!-- 현재 모드 안내 -->
+        <div id="loginModeNotice" class="mb-3 p-2.5 rounded-xl bg-amber-500/10 border border-amber-400/30 text-[11px] text-amber-200 leading-snug">
+          현재 <b>체험용 Google 로그인</b> 모드입니다. 아래에 닉네임(이름)을 입력하거나 샘플 계정으로 바로 테스트할 수 있어요.
+        </div>
+
+        <!-- 빠른 계정 입력 폼 -->
+        <form id="demoGoogleLoginForm" class="space-y-2.5">
+          <div>
+            <label for="loginNameInput" class="block text-[11px] font-bold text-zinc-300 mb-1">표시할 이름 (닉네임)</label>
+            <input
+              id="loginNameInput"
+              type="text"
+              maxlength="16"
+              placeholder="예: 김민수"
+              required
+              class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/15 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-limeNeon"
+            />
+          </div>
+          <div>
+            <label for="loginEmailInput" class="block text-[11px] font-bold text-zinc-300 mb-1">Google 이메일 (선택)</label>
+            <input
+              id="loginEmailInput"
+              type="email"
+              maxlength="40"
+              placeholder="example@gmail.com"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/15 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-limeNeon"
+            />
+          </div>
+          <button
+            type="submit"
+            class="w-full py-3 rounded-xl bg-limeNeon text-ink font-black text-sm hover:brightness-105 active:scale-[0.98] transition mt-1"
+          >
+            이 이름으로 Google 로그인하기
+          </button>
+        </form>
+
+        <!-- 원클릭 체험 계정 -->
+        <div class="mt-3 pt-3 border-t border-white/10">
+          <p class="text-[10px] font-bold text-zinc-500 mb-2">빠른 체험 계정 선택</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-quick-name="박지훈" data-quick-email="jihun.park@gmail.com" class="quick-login-btn py-2 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left flex items-center gap-2 transition">
+              <span class="w-6 h-6 rounded-full bg-violetNeon text-white text-[11px] font-black flex items-center justify-center shrink-0">박</span>
+              <span class="text-xs font-bold text-zinc-200 truncate">박지훈</span>
+            </button>
+            <button type="button" data-quick-name="최서연" data-quick-email="seoyeon.c@gmail.com" class="quick-login-btn py-2 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left flex items-center gap-2 transition">
+              <span class="w-6 h-6 rounded-full bg-emerald-500 text-white text-[11px] font-black flex items-center justify-center shrink-0">최</span>
+              <span class="text-xs font-bold text-zinc-200 truncate">최서연</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 모달 2: 전체 랭킹 모달 (Leaderboard)        -->
+    <!-- ========================================== -->
+    <div id="rankingModal" class="modal-overlay fixed inset-0 z-50 bg-black/75 backdrop-blur-sm items-center justify-center p-4">
+      <div class="modal-in w-full max-w-[380px] max-h-[82dvh] rounded-3xl bg-[#16161F] border border-white/15 p-5 shadow-2xl flex flex-col">
+        <div class="flex items-start justify-between mb-3 shrink-0">
+          <div>
+            <h3 class="text-lg font-black text-white flex items-center gap-1.5">
+              <span>🏆</span>
+              <span>TOP 100 랭킹</span>
+            </h3>
+            <p id="rankingSubtitle" class="text-[11px] text-zinc-400 mt-0.5">실제 로그인 사용자 기록 · 1위~100위 (로컬 저장)</p>
+          </div>
+          <button type="button" data-close-modal="rankingModal" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-zinc-300 font-bold text-sm shrink-0">✕</button>
+        </div>
+
+        <!-- 랭킹 리스트 -->
+        <div id="rankingListContainer" class="flex-1 overflow-y-auto no-scrollbar space-y-2 pr-0.5 min-h-[180px]"></div>
+
+        <!-- 하단 내 순위 요약 -->
+        <div class="mt-3 pt-3 border-t border-white/10 shrink-0 flex items-center justify-between gap-2">
+          <div id="rankingMySummary" class="text-xs font-bold text-zinc-300">
+            로그인하면 내 순위가 기록됩니다
+          </div>
+          <button
+            id="rankingLoginActionBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-xl bg-limeNeon text-ink text-xs font-black shrink-0"
+          >
+            로그인
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 모달 3: 내 프로필 / 로그아웃 모달           -->
+    <!-- ========================================== -->
+    <div id="profileModal" class="modal-overlay fixed inset-0 z-50 bg-black/75 backdrop-blur-sm items-center justify-center p-4">
+      <div class="modal-in w-full max-w-[340px] rounded-3xl bg-[#16161F] border border-white/15 p-5 shadow-2xl">
+        <div class="flex items-start justify-between mb-4">
+          <h3 class="text-base font-black text-white">내 계정</h3>
+          <button type="button" data-close-modal="profileModal" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-zinc-300 font-bold text-sm">✕</button>
+        </div>
+
+        <div class="flex flex-col items-center text-center mb-4">
+          <div id="profileModalAvatar" class="w-16 h-16 rounded-full bg-violetNeon text-white font-black text-2xl flex items-center justify-center overflow-hidden border-2 border-limeNeon/70 mb-2.5">
+            U
+          </div>
+          <div id="profileModalName" class="text-lg font-black text-white">사용자</div>
+          <div id="profileModalEmail" class="text-xs text-zinc-400">user@gmail.com</div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 mb-4">
+          <div class="p-3 rounded-2xl bg-black/40 border border-white/10 text-center">
+            <div class="text-[10px] font-bold text-zinc-400 mb-0.5">내 랭킹</div>
+            <div id="profileModalRank" class="text-xl font-black text-limeNeon tabular-nums">-</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-black/40 border border-white/10 text-center">
+            <div class="text-[10px] font-bold text-zinc-400 mb-0.5">최고 기록</div>
+            <div id="profileModalBest" class="text-xl font-black text-white tabular-nums">0연승</div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <button
+            id="profileOpenRankBtn"
+            type="button"
+            class="w-full py-2.5 rounded-xl bg-violetNeon/25 hover:bg-violetNeon/35 border border-violetNeon/50 text-violet-100 text-xs font-extrabold transition"
+          >
+            🏆 전체 랭킹 보기
+          </button>
+          <button
+            id="logoutBtn"
+            type="button"
+            class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-rose-500/20 border border-white/10 hover:border-rose-500/40 text-zinc-300 hover:text-rose-200 text-xs font-bold transition"
+          >
+            로그아웃
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 플로팅 밈 토스트 -->
+    <div
+      id="memeToast"
+      class="pointer-events-none fixed left-1/2 bottom-20 z-50 hidden px-5 py-2.5 rounded-full font-black text-sm shadow-2xl whitespace-nowrap"
+    >
+      장원영이네! (+1 연승)
+    </div>
+
+    <!-- 알림 / 클립보드 복사 토스트 -->
+    <div
+      id="copyToast"
+      class="pointer-events-none fixed left-1/2 top-16 z-50 hidden px-4 py-2 rounded-full bg-white text-ink font-extrabold text-xs shadow-xl whitespace-nowrap"
+    >
+      ✅ 결과 텍스트가 복사됐어요!
+    </div>
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. GenRank.com API & Google OAuth 설정
+     * =========================================================================
+     * - 실제 배포 시 GOOGLE_CLIENT_ID에 Google Cloud Console OAuth 2.0 클라이언트 ID를 넣으면
+     *   실제 Google 로그인 버튼이 자동으로 활성화됩니다.
+     * - ⚠️ GenRank API 키는 실제 배포·제출 시 서버/환경변수로 분리하는 것을 권장합니다.
+     */
+    const GENRANK_API_KEY = "grk_8c6322dbb9c289ed6da9de466d2370c8c7981882798988084af71ac7a6478cd5";
+    const GENRANK_API_URL = ""; // GenRank API 문서의 실제 엔드포인트 URL을 여기에 입력하세요.
+    const GOOGLE_CLIENT_ID = "1018353969379-mahrph8ifu0c87bj2bb9o67md51i4sr0.apps.googleusercontent.com";
+    const SUPABASE_PROJECT_URL = "https://dnlmlrpvaxfgftkpsdiz.supabase.co";
+    const LEADERBOARD_API_URL = `${SUPABASE_PROJECT_URL}/rest/v1/leaderboard`;
+    // 공개용 Publishable Key만 사용 (Secret Key는 절대 프론트엔드에 넣지 마세요)
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_W2-euSCVw2DWf2iCIg1Y5g_6PWxIGJB";
+    const MAX_RANK_COUNT = 100;
+
+    /**
+     * 16개 국내 대표 브랜드 기본 데이터 (58.2 ~ 94.6점)
+     */
+    const FALLBACK_BRANDS = [
+      // 커피/카페 (3)
+      { name: "스타벅스", category: "커피/카페", score: 94.6 },
+      { name: "메가MGC커피", category: "커피/카페", score: 85.4 },
+      { name: "이디야커피", category: "커피/카페", score: 71.8 },
+
+      // 배달/외식 (3)
+      { name: "배달의민족", category: "배달/외식", score: 93.2 },
+      { name: "쿠팡이츠", category: "배달/외식", score: 87.5 },
+      { name: "요기요", category: "배달/외식", score: 66.4 },
+
+      // 편의점 (2)
+      { name: "CU", category: "편의점", score: 91.1 },
+      { name: "GS25", category: "편의점", score: 88.9 },
+
+      // 스포츠 (2)
+      { name: "나이키", category: "스포츠", score: 92.7 },
+      { name: "아디다스", category: "스포츠", score: 84.3 },
+
+      // 테크/IT (2)
+      { name: "애플 아이폰", category: "테크/IT", score: 94.1 },
+      { name: "삼성 갤럭시", category: "테크/IT", score: 89.6 },
+
+      // 뷰티 (2)
+      { name: "올리브영", category: "뷰티", score: 93.8 },
+      { name: "이니스프리", category: "뷰티", score: 64.9 },
+
+      // 패션 (2)
+      { name: "무신사", category: "패션", score: 86.2 },
+      { name: "유니클로", category: "패션", score: 58.2 },
+    ];
+
+    async function fetchGenRankBrands() {
+      if (!GENRANK_API_URL || !GENRANK_API_URL.trim()) {
+        return { source: "demo", items: FALLBACK_BRANDS };
+      }
+
+      try {
+        const res = await fetch(GENRANK_API_URL.trim(), {
+          method: "GET",
+          headers: {
+            "Authorization": `Bearer ${GENRANK_API_KEY}`,
+            "Accept": "application/json",
+          },
+        });
+
+        if (!res.ok) throw new Error(`API HTTP Error: ${res.status}`);
+        const data = await res.json();
+        const rawList = Array.isArray(data) ? data : (data.items || data.data || []);
+
+        const mapped = rawList
+          .map((item) => ({
+            name: String(item.brandName ?? item.name ?? "").trim(),
+            category: String(item.category ?? "기타").trim(),
+            score: Number(item.genRankScore ?? item.genrankScore ?? item.score ?? 0),
+          }))
+          .filter((item) => item.name && Number.isFinite(item.score) && item.score > 0);
+
+        if (mapped.length < 2) throw new Error("유효한 브랜드 데이터가 2개 미만입니다.");
+        return { source: "live", items: mapped };
+      } catch (err) {
+        console.warn("GenRank API 호출 실패, FALLBACK_BRANDS를 사용합니다:", err);
+        return { source: "demo", items: FALLBACK_BRANDS };
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 2. 사용자 인증 & 로컬 랭킹 관리 (localStorage safe wrapper)
+     * =========================================================================
+     */
+    const STORAGE_USER_KEY = "genrank_quiz_user_v1";
+    const STORAGE_BOARD_KEY = "genrank_quiz_leaderboard_v1";
+
+    // 샘플 유저 없이 실제 로그인한 사용자의 기록만 집계 (1위~100위)
+    const DEFAULT_LEADERBOARD = [];
+
+    const AVATAR_COLORS = [
+      "bg-violetNeon",
+      "bg-emerald-500",
+      "bg-sky-500",
+      "bg-amber-500",
+      "bg-rose-500",
+      "bg-indigo-500",
+    ];
+
+    function safeStorageGet(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function safeStorageSet(key, value) {
+      try {
+        window.localStorage.setItem(key, value);
+      } catch (e) {
+        // sandboxed fallback: ignore
+      }
+    }
+
+    function safeStorageRemove(key) {
+      try {
+        window.localStorage.removeItem(key);
+      } catch (e) {
+        // ignore
+      }
+    }
+
+    function getAvatarColor(name) {
+      let hash = 0;
+      const str = String(name || "U");
+      for (let i = 0; i < str.length; i++) {
+        hash = str.charCodeAt(i) + ((hash << 5) - hash);
+      }
+      return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
+    }
+
+    function escapeHtml(text) {
+      return String(text ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function decodeJwtPayload(token) {
+      const parts = token.split(".");
+      if (parts.length < 2) return null;
+      const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+      const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
+      const jsonStr = decodeURIComponent(
+        atob(padded)
+          .split("")
+          .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
+          .join("")
+      );
+      return JSON.parse(jsonStr);
+    }
+
+    let currentUser = null;
+    let leaderboard = [];
+    let pendingGuestScore = null; // 게스트 플레이 직후 로그인 시 기록 저장용
+
+    function loadAuthAndBoard() {
+      const savedUserRaw = safeStorageGet(STORAGE_USER_KEY);
+      if (savedUserRaw) {
+        try {
+          const parsed = JSON.parse(savedUserRaw);
+          if (parsed && parsed.id && parsed.name) {
+            currentUser = parsed;
+          }
+        } catch (e) {
+          currentUser = null;
+        }
+      }
+
+      const savedBoardRaw = safeStorageGet(STORAGE_BOARD_KEY);
+      if (savedBoardRaw) {
+        try {
+          const parsed = JSON.parse(savedBoardRaw);
+          if (Array.isArray(parsed)) {
+            leaderboard = parsed.filter((e) => e && !e.isSeed && e.id && e.name);
+            saveLeaderboard();
+          }
+        } catch (e) {
+          leaderboard = [...DEFAULT_LEADERBOARD];
+        }
+      } else {
+        leaderboard = [...DEFAULT_LEADERBOARD];
+      }
+    }
+
+    function saveLeaderboard() {
+      safeStorageSet(STORAGE_BOARD_KEY, JSON.stringify(leaderboard));
+    }
+
+    async function syncRemoteLeaderboard() {
+      if (!LEADERBOARD_API_URL || !LEADERBOARD_API_URL.trim()) return;
+      try {
+        const url = `${LEADERBOARD_API_URL.trim()}?select=*&order=best_streak.desc,updated_at.asc&limit=${MAX_RANK_COUNT}`;
+        const res = await fetch(url, {
+          method: "GET",
+          headers: {
+            "Accept": "application/json",
+            "apikey": SUPABASE_PUBLISHABLE_KEY,
+          },
+        });
+        if (!res.ok) throw new Error(`Leaderboard HTTP ${res.status}`);
+        const data = await res.json();
+        const rows = Array.isArray(data) ? data : (data.items || data.data || []);
+        const cleaned = rows
+          .filter((e) => e && !e.isSeed && e.id && e.name)
+          .map((e) => ({
+            id: String(e.id),
+            name: String(e.name).trim(),
+            email: String(e.email || "").trim(),
+            picture: String(e.picture || "").trim(),
+            bestStreak: Number(e.best_streak ?? e.bestStreak ?? 0),
+            updatedAt: Number(e.updated_at ?? e.updatedAt ?? Date.now()),
+            isSeed: false,
+          }))
+          .filter((e) => e.name && Number.isFinite(e.bestStreak));
+        leaderboard = cleaned;
+        saveLeaderboard();
+        const sub = document.getElementById("rankingSubtitle");
+        if (sub) sub.textContent = "실제 로그인 사용자 기록 · 1위~100위 (Supabase 실시간)";
+        renderAuthAndRankUI();
+        if (document.getElementById("rankingModal")?.classList.contains("active")) {
+          renderRankingModal();
+        }
+        if (els.resultScreen.classList.contains("active")) {
+          renderTop3OnResult();
+        }
+      } catch (err) {
+        console.warn("Supabase 랭킹 불러오기 실패(로컬 유지):", err);
+      }
+    }
+
+    async function pushScoreToRemote(entry) {
+      if (!LEADERBOARD_API_URL || !LEADERBOARD_API_URL.trim() || !entry) return;
+      try {
+        const res = await fetch(`${LEADERBOARD_API_URL.trim()}?on_conflict=id`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_PUBLISHABLE_KEY,
+            "Prefer": "resolution=merge-duplicates,return=representation",
+          },
+          body: JSON.stringify({
+            id: entry.id,
+            name: entry.name,
+            email: entry.email || "",
+            picture: entry.picture || "",
+            best_streak: entry.bestStreak,
+            updated_at: entry.updatedAt,
+          }),
+        });
+        if (!res.ok) throw new Error(`Save HTTP ${res.status}`);
+        await syncRemoteLeaderboard();
+      } catch (err) {
+        console.warn("Supabase 랭킹 저장 실패:", err);
+      }
+    }
+
+    function getSortedLeaderboard() {
+      return [...leaderboard].sort((a, b) => {
+        if (b.bestStreak !== a.bestStreak) return b.bestStreak - a.bestStreak;
+        if (a.updatedAt !== b.updatedAt) return a.updatedAt - b.updatedAt;
+        return a.name.localeCompare(b.name, "ko");
+      });
+    }
+
+    function getUserEntry(user) {
+      if (!user) return null;
+      return leaderboard.find((e) => e.id === user.id) || null;
+    }
+
+    function getUserRankInfo(user) {
+      if (!user) return null;
+      const sorted = getSortedLeaderboard();
+      const idx = sorted.findIndex((e) => e.id === user.id);
+      if (idx === -1) return { rank: null, bestStreak: 0, total: sorted.length };
+      return { rank: idx + 1, bestStreak: sorted[idx].bestStreak, total: sorted.length };
+    }
+
+    function upsertScoreForUser(user, streak) {
+      if (!user || !Number.isFinite(streak) || streak < 0) return { isNewRecord: false, entry: null };
+      const existing = leaderboard.find((e) => e.id === user.id);
+      const now = Date.now();
+      let isNewRecord = false;
+
+      if (existing) {
+        existing.name = user.name;
+        existing.email = user.email || existing.email;
+        existing.picture = user.picture || existing.picture;
+        if (streak > existing.bestStreak) {
+          existing.bestStreak = streak;
+          existing.updatedAt = now;
+          isNewRecord = true;
+        }
+        saveLeaderboard();
+        if (isNewRecord) pushScoreToRemote(existing);
+        return { isNewRecord, entry: existing };
+      } else {
+        const entry = {
+          id: user.id,
+          name: user.name,
+          email: user.email || "",
+          picture: user.picture || "",
+          bestStreak: streak,
+          updatedAt: now,
+          isSeed: false,
+        };
+        leaderboard.push(entry);
+        isNewRecord = streak > 0;
+        saveLeaderboard();
+        pushScoreToRemote(entry);
+        return { isNewRecord, entry };
+      }
+    }
+
+    function loginUser(userObj) {
+      currentUser = {
+        id: userObj.id,
+        name: String(userObj.name).trim(),
+        email: String(userObj.email || "").trim(),
+        picture: String(userObj.picture || "").trim(),
+        authMode: userObj.authMode || "demo",
+      };
+      safeStorageSet(STORAGE_USER_KEY, JSON.stringify(currentUser));
+
+      // 직전 게스트 기록이 있으면 자동으로 내 계정에 저장
+      if (pendingGuestScore !== null) {
+        upsertScoreForUser(currentUser, pendingGuestScore);
+        pendingGuestScore = null;
+      }
+
+      closeModal("loginModal");
+      playSound("correct");
+      showStatusToast(`👋 ${currentUser.name}님 환영합니다!`);
+      renderAuthAndRankUI();
+      if (els.resultScreen.classList.contains("active")) {
+        refreshResultRankUI(false);
+      }
+    }
+
+    function logoutUser() {
+      currentUser = null;
+      safeStorageRemove(STORAGE_USER_KEY);
+      closeModal("profileModal");
+      if (window.google && window.google.accounts && window.google.accounts.id) {
+        try {
+          window.google.accounts.id.disableAutoSelect();
+        } catch (e) {}
+      }
+      playSound("tap");
+      showStatusToast("로그아웃되었습니다.");
+      renderAuthAndRankUI();
+    }
+
+    function initGoogleIdentityServices() {
+      if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_ID.trim()) return;
+      const attemptInit = () => {
+        if (window.google && window.google.accounts && window.google.accounts.id) {
+          try {
+            window.google.accounts.id.initialize({
+              client_id: GOOGLE_CLIENT_ID.trim(),
+              callback: (response) => {
+                const payload = decodeJwtPayload(response.credential);
+                if (payload && payload.sub) {
+                  loginUser({
+                    id: `google_${payload.sub}`,
+                    name: payload.name || payload.email?.split("@")[0] || "Google 사용자",
+                    email: payload.email || "",
+                    picture: payload.picture || "",
+                    authMode: "google",
+                  });
+                }
+              },
+            });
+            const container = document.getElementById("gisButtonContainer");
+            container.classList.remove("hidden");
+            window.google.accounts.id.renderButton(container, {
+              theme: "outline",
+              size: "large",
+              text: "signin_with",
+              shape: "pill",
+              locale: "ko",
+              width: 300,
+            });
+            const notice = document.getElementById("loginModeNotice");
+            notice.className = "mb-3 p-2.5 rounded-xl bg-limeNeon/10 border border-limeNeon/30 text-[11px] text-limeNeon leading-snug";
+            notice.textContent = "실제 Google OAuth 로그인이 활성화되어 있습니다.";
+          } catch (e) {
+            console.warn("GIS 초기화 실패:", e);
+          }
+        }
+      };
+      setTimeout(attemptInit, 500);
+      setTimeout(attemptInit, 1800);
+    }
+
+    /**
+     * =========================================================================
+     * 3. Web Audio API 효과음
+     * =========================================================================
+     */
+    let audioCtx = null;
+    let sfxEnabled = true;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playSound(type) {
+      if (!sfxEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (type === "correct") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.09);
+          osc.frequency.exponentialRampToValueAtTime(1046.5, now + 0.18);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.32);
+        } else if (type === "wrong") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.linearRampToValueAtTime(130, now + 0.28);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+          osc.start(now);
+          osc.stop(now + 0.36);
+        } else if (type === "tap") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(420, now);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.start(now);
+          osc.stop(now + 0.07);
+        }
+      } catch (e) {}
+    }
+
+    /**
+     * =========================================================================
+     * 4. 게임 상태 및 MZ 등급 계산
+     * =========================================================================
+     */
+    const ROUND_TIME_MS = 5000;
+    let allBrands = FALLBACK_BRANDS;
+    let currentStreak = 0;
+    let maxStreak = 0;
+    let lastGameIsNewRecord = false;
+    let currentPair = { A: null, B: null };
+    let isLocked = false;
+    let timerInterval = null;
+    let roundEndTime = 0;
+    let lastMissedInfo = null;
+    let lastPairKey = "";
+
+    function getTierInfo(streak) {
+      if (streak >= 8) {
+        return {
+          title: "AI 그 자체",
+          resultHeadline: "당신의 AI 감각: 영크크 상위 1%",
+          emoji: "🤖",
+          badgeClass: "bg-limeNeon/20 border-limeNeon/60 text-limeNeon badge-glow-lime",
+        };
+      }
+      if (streak >= 5) {
+        const pct = streak >= 7 ? 4 : streak === 6 ? 8 : 15;
+        return {
+          title: "영크크",
+          resultHeadline: `당신의 AI 감각: 영크크 상위 ${pct}%`,
+          emoji: "🔥",
+          badgeClass: "bg-violetNeon/25 border-violetNeon/60 text-violet-200 badge-glow-violet",
+        };
+      }
+      if (streak >= 2) {
+        const pct = streak >= 4 ? 32 : 48;
+        return {
+          title: "평범",
+          resultHeadline: `당신의 AI 감각: 영크크 상위 ${pct}%`,
+          emoji: "🙂",
+          badgeClass: "bg-blue-950/80 border-blue-400/40 text-blue-200",
+        };
+      }
+      return {
+        title: "늙크크",
+        resultHeadline: "늙크크 확정",
+        emoji: "🦕",
+        badgeClass: "bg-zinc-800/90 border-white/15 text-zinc-300",
+      };
+    }
+
+    /**
+     * =========================================================================
+     * 5. DOM 캐싱
+     * =========================================================================
+     */
+    const els = {
+      appFrame: document.getElementById("appFrame"),
+      failStamp: document.getElementById("failStamp"),
+      startScreen: document.getElementById("startScreen"),
+      gameScreen: document.getElementById("gameScreen"),
+      resultScreen: document.getElementById("resultScreen"),
+
+      headerUserBtn: document.getElementById("headerUserBtn"),
+      headerUserAvatar: document.getElementById("headerUserAvatar"),
+      headerUserName: document.getElementById("headerUserName"),
+      openRankingBtn: document.getElementById("openRankingBtn"),
+      headerRankBadge: document.getElementById("headerRankBadge"),
+
+      startLoggedOutBox: document.getElementById("startLoggedOutBox"),
+      startLoggedInBox: document.getElementById("startLoggedInBox"),
+      startGoogleLoginBtn: document.getElementById("startGoogleLoginBtn"),
+      startUserAvatar: document.getElementById("startUserAvatar"),
+      startUserName: document.getElementById("startUserName"),
+      startUserStats: document.getElementById("startUserStats"),
+      startUserRank: document.getElementById("startUserRank"),
+      startRankingBtn: document.getElementById("startRankingBtn"),
+      startTopPreview: document.getElementById("startTopPreview"),
+
+      apiStatusPill: document.getElementById("apiStatusPill"),
+      apiStatusDot: document.getElementById("apiStatusDot"),
+      apiStatusText: document.getElementById("apiStatusText"),
+      footerSourceNote: document.getElementById("footerSourceNote"),
+
+      soundToggleBtn: document.getElementById("soundToggleBtn"),
+      soundIcon: document.getElementById("soundIcon"),
+      startGameBtn: document.getElementById("startGameBtn"),
+
+      gamePlayerEmoji: document.getElementById("gamePlayerEmoji"),
+      gamePlayerName: document.getElementById("gamePlayerName"),
+      gamePlayerRankInfo: document.getElementById("gamePlayerRankInfo"),
+
+      streakCount: document.getElementById("streakCount"),
+      liveTierBadge: document.getElementById("liveTierBadge"),
+      liveTierEmoji: document.getElementById("liveTierEmoji"),
+      liveTierName: document.getElementById("liveTierName"),
+      timerText: document.getElementById("timerText"),
+      timerBar: document.getElementById("timerBar"),
+      categoryBadge: document.getElementById("categoryBadge"),
+
+      cardA: document.getElementById("cardA"),
+      cardB: document.getElementById("cardB"),
+      catA: document.getElementById("catA"),
+      catB: document.getElementById("catB"),
+      nameA: document.getElementById("nameA"),
+      nameB: document.getElementById("nameB"),
+      badgeA: document.getElementById("badgeA"),
+      badgeB: document.getElementById("badgeB"),
+      hintA: document.getElementById("hintA"),
+      hintB: document.getElementById("hintB"),
+      scoreWrapA: document.getElementById("scoreWrapA"),
+      scoreWrapB: document.getElementById("scoreWrapB"),
+      scoreA: document.getElementById("scoreA"),
+      scoreB: document.getElementById("scoreB"),
+      barA: document.getElementById("barA"),
+      barB: document.getElementById("barB"),
+
+      resultRankPill: document.getElementById("resultRankPill"),
+      resultEmoji: document.getElementById("resultEmoji"),
+      resultPlayerLabel: document.getElementById("resultPlayerLabel"),
+      resultTierTitle: document.getElementById("resultTierTitle"),
+      resultStreakText: document.getElementById("resultStreakText"),
+      resultNewRecordBadge: document.getElementById("resultNewRecordBadge"),
+      resultComment: document.getElementById("resultComment"),
+      missedBoxTitle: document.getElementById("missedBoxTitle"),
+      missedCategory: document.getElementById("missedCategory"),
+      missedWinnerName: document.getElementById("missedWinnerName"),
+      missedWinnerScore: document.getElementById("missedWinnerScore"),
+      missedLoserName: document.getElementById("missedLoserName"),
+      missedLoserScore: document.getElementById("missedLoserScore"),
+      resultTop3List: document.getElementById("resultTop3List"),
+      resultOpenFullRankBtn: document.getElementById("resultOpenFullRankBtn"),
+      resultSaveRankLoginBtn: document.getElementById("resultSaveRankLoginBtn"),
+      shareBtn: document.getElementById("shareBtn"),
+      retryBtn: document.getElementById("retryBtn"),
+
+      rankingListContainer: document.getElementById("rankingListContainer"),
+      rankingMySummary: document.getElementById("rankingMySummary"),
+      rankingLoginActionBtn: document.getElementById("rankingLoginActionBtn"),
+
+      profileModalAvatar: document.getElementById("profileModalAvatar"),
+      profileModalName: document.getElementById("profileModalName"),
+      profileModalEmail: document.getElementById("profileModalEmail"),
+      profileModalRank: document.getElementById("profileModalRank"),
+      profileModalBest: document.getElementById("profileModalBest"),
+      profileOpenRankBtn: document.getElementById("profileOpenRankBtn"),
+      logoutBtn: document.getElementById("logoutBtn"),
+
+      demoGoogleLoginForm: document.getElementById("demoGoogleLoginForm"),
+      loginNameInput: document.getElementById("loginNameInput"),
+      loginEmailInput: document.getElementById("loginEmailInput"),
+
+      memeToast: document.getElementById("memeToast"),
+      copyToast: document.getElementById("copyToast"),
+    };
+
+    const GOOGLE_G_SVG = `
+      <svg class="w-3 h-3" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+        <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+      </svg>
+    `;
+
+    function setAvatarElement(el, user, sizeTextClass) {
+      if (!user) return;
+      if (user.picture) {
+        el.innerHTML = `<img src="${escapeHtml(user.picture)}" alt="${escapeHtml(user.name)}" class="w-full h-full object-cover" />`;
+      } else {
+        const initial = (user.name || "U").trim().charAt(0).toUpperCase();
+        el.innerHTML = `<span class="${sizeTextClass} font-black text-white">${escapeHtml(initial)}</span>`;
+        el.className = el.className.replace(/bg-\S+/g, "").trim() + " " + getAvatarColor(user.name);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 6. 모달 & 인증/랭킹 UI 렌더링
+     * =========================================================================
+     */
+    function openModal(id) {
+      const m = document.getElementById(id);
+      if (m) m.classList.add("active");
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (m) m.classList.remove("active");
+    }
+
+    function renderAuthAndRankUI() {
+      const sorted = getSortedLeaderboard();
+      const top1 = sorted[0];
+      const rankInfo = getUserRankInfo(currentUser);
+
+      // 헤더
+      if (currentUser) {
+        els.headerUserName.textContent = currentUser.name;
+        els.headerUserAvatar.className = "w-4 h-4 rounded-full flex items-center justify-center shrink-0 overflow-hidden";
+        setAvatarElement(els.headerUserAvatar, currentUser, "text-[9px]");
+        els.headerRankBadge.textContent = rankInfo && rankInfo.rank ? `${rankInfo.rank}위` : "랭킹";
+      } else {
+        els.headerUserName.textContent = "로그인";
+        els.headerUserAvatar.className = "w-4 h-4 rounded-full bg-white flex items-center justify-center shrink-0 overflow-hidden";
+        els.headerUserAvatar.innerHTML = GOOGLE_G_SVG;
+        els.headerRankBadge.textContent = "랭킹";
+      }
+
+      // 시작 화면 프로필 카드
+      if (currentUser) {
+        els.startLoggedOutBox.classList.add("hidden");
+        els.startLoggedInBox.classList.remove("hidden");
+        els.startUserAvatar.className = "w-10 h-10 rounded-full text-white font-black text-base flex items-center justify-center shrink-0 overflow-hidden border border-limeNeon/60";
+        setAvatarElement(els.startUserAvatar, currentUser, "text-base");
+        els.startUserName.textContent = currentUser.name;
+        if (rankInfo && rankInfo.rank) {
+          els.startUserStats.textContent = `최고 ${rankInfo.bestStreak}연승 · 전체 ${rankInfo.total}명 중`;
+          els.startUserRank.textContent = `${rankInfo.rank}위`;
+        } else {
+          els.startUserStats.textContent = "첫 판을 플레이하고 순위에 올라보세요!";
+          els.startUserRank.textContent = "도전!";
+        }
+      } else {
+        els.startLoggedOutBox.classList.remove("hidden");
+        els.startLoggedInBox.classList.add("hidden");
+      }
+
+      // 시작 화면 랭킹 미리보기
+      if (top1) {
+        els.startTopPreview.textContent = `· 1위 ${top1.name} (${top1.bestStreak}연승)`;
+      } else {
+        els.startTopPreview.textContent = "";
+      }
+
+      // 게임 화면 상단 플레이어 표시
+      if (currentUser) {
+        els.gamePlayerEmoji.textContent = "🟢";
+        els.gamePlayerName.textContent = `${currentUser.name}님`;
+        els.gamePlayerRankInfo.textContent =
+          rankInfo && rankInfo.rank
+            ? `최고 ${rankInfo.bestStreak}연승 · ${rankInfo.rank}위`
+            : "첫 기록 측정 중";
+      } else {
+        els.gamePlayerEmoji.textContent = "👤";
+        els.gamePlayerName.textContent = "게스트";
+        els.gamePlayerRankInfo.textContent = "로그인 시 랭킹 저장";
+      }
+    }
+
+    function getRankMedal(rank) {
+      if (rank === 1) return "🥇";
+      if (rank === 2) return "🥈";
+      if (rank === 3) return "🥉";
+      return `${rank}`;
+    }
+
+    function renderRankingModal() {
+      const sorted = getSortedLeaderboard().slice(0, MAX_RANK_COUNT);
+      const html = sorted
+        .map((entry, index) => {
+          const rank = index + 1;
+          const isMe = currentUser && entry.id === currentUser.id;
+          const tier = getTierInfo(entry.bestStreak);
+          const avatarHtml = entry.picture
+            ? `<img src="${escapeHtml(entry.picture)}" alt="${escapeHtml(entry.name)}" class="w-8 h-8 rounded-full object-cover shrink-0 border border-white/15" />`
+            : `<div class="w-8 h-8 rounded-full ${getAvatarColor(entry.name)} text-white text-xs font-black flex items-center justify-center shrink-0">${escapeHtml((entry.name || "?").charAt(0).toUpperCase())}</div>`;
+
+          return `
+            <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-2xl border ${
+              isMe
+                ? "bg-limeNeon/12 border-limeNeon/60"
+                : "bg-black/35 border-white/10"
+            }">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-7 text-center font-black ${
+                  rank <= 3 ? "text-base" : "text-xs text-zinc-400"
+                } tabular-nums shrink-0">${getRankMedal(rank)}</span>
+                ${avatarHtml}
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-sm font-black ${isMe ? "text-limeNeon" : "text-white"} truncate">${escapeHtml(entry.name)}</span>
+                    ${isMe ? `<span class="px-1.5 py-0.5 rounded bg-limeNeon text-ink text-[9px] font-black shrink-0">나</span>` : ""}
+                  </div>
+                  <div class="text-[10px] font-semibold text-zinc-400">${tier.emoji} ${tier.title}</div>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-sm font-black ${isMe ? "text-limeNeon" : "text-white"} tabular-nums">${entry.bestStreak}연승</div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      els.rankingListContainer.innerHTML = html || `<p class="text-center text-xs text-zinc-400 py-8 leading-relaxed">아직 로그인해 기록을 남긴 사용자가 없습니다.<br/>첫 번째 <span class="text-limeNeon font-bold">1위</span>에 도전해 보세요!</p>`;
+
+      if (currentUser) {
+        const info = getUserRankInfo(currentUser);
+        if (info && info.rank) {
+          els.rankingMySummary.innerHTML = `<span class="text-limeNeon">${escapeHtml(currentUser.name)}</span>님 · <span class="text-white">${info.rank}위</span> (${info.bestStreak}연승)`;
+        } else {
+          els.rankingMySummary.innerHTML = `<span class="text-limeNeon">${escapeHtml(currentUser.name)}</span>님 · 아직 기록 없음`;
+        }
+        els.rankingLoginActionBtn.textContent = "닫기";
+      } else {
+        els.rankingMySummary.textContent = "로그인하면 내 이름과 순위가 저장됩니다";
+        els.rankingLoginActionBtn.textContent = "Google 로그인";
+      }
+    }
+
+    function renderTop3OnResult() {
+      const top3 = getSortedLeaderboard().slice(0, 3);
+      els.resultTop3List.innerHTML = top3
+        .map((entry, idx) => {
+          const rank = idx + 1;
+          const isMe = currentUser && entry.id === currentUser.id;
+          return `
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl ${
+              isMe ? "bg-limeNeon/15 border border-limeNeon/40" : "bg-black/30"
+            }">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-xs font-black w-5 text-center shrink-0">${getRankMedal(rank)}</span>
+                <span class="font-bold truncate ${isMe ? "text-limeNeon" : "text-zinc-100"}">${escapeHtml(entry.name)}${isMe ? " (나)" : ""}</span>
+              </div>
+              <span class="font-black tabular-nums shrink-0 ${isMe ? "text-limeNeon" : "text-zinc-200"}">${entry.bestStreak}연승</span>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function openProfileModal() {
+      if (!currentUser) {
+        openModal("loginModal");
+        return;
+      }
+      const info = getUserRankInfo(currentUser);
+      els.profileModalAvatar.className = "w-16 h-16 rounded-full text-white font-black text-2xl flex items-center justify-center overflow-hidden border-2 border-limeNeon/70 mb-2.5";
+      setAvatarElement(els.profileModalAvatar, currentUser, "text-2xl");
+      els.profileModalName.textContent = currentUser.name;
+      els.profileModalEmail.textContent = currentUser.email || (currentUser.authMode === "google" ? "Google 계정" : "체험용 Google 로그인");
+      els.profileModalRank.textContent = info && info.rank ? `${info.rank}위` : "-";
+      els.profileModalBest.textContent = info ? `${info.bestStreak}연승` : "0연승";
+      openModal("profileModal");
+    }
+
+    /**
+     * =========================================================================
+     * 7. 화면 전환 및 토스트 유틸리티
+     * =========================================================================
+     */
+    function showScreen(screenEl) {
+      [els.startScreen, els.gameScreen, els.resultScreen].forEach((s) => s.classList.remove("active"));
+      screenEl.classList.add("active");
+    }
+
+    let toastTimeout = null;
+    function showMemeToast(text, isSuccess) {
+      clearTimeout(toastTimeout);
+      els.memeToast.textContent = text;
+      els.memeToast.className =
+        "pointer-events-none fixed left-1/2 bottom-20 z-50 px-5 py-2.5 rounded-full font-black text-sm shadow-2xl whitespace-nowrap toast-active " +
+        (isSuccess ? "bg-limeNeon text-ink" : "bg-danger text-white");
+      els.memeToast.classList.remove("hidden");
+      toastTimeout = setTimeout(() => {
+        els.memeToast.classList.add("hidden");
+        els.memeToast.classList.remove("toast-active");
+      }, 1050);
+    }
+
+    let copyToastTimer = null;
+    function showStatusToast(message) {
+      clearTimeout(copyToastTimer);
+      els.copyToast.textContent = message;
+      els.copyToast.classList.remove("hidden");
+      copyToastTimer = setTimeout(() => els.copyToast.classList.add("hidden"), 2000);
+    }
+
+    function showFailStamp() {
+      els.failStamp.classList.remove("hidden", "stamp-active");
+      void els.failStamp.offsetWidth;
+      els.failStamp.classList.add("stamp-active");
+      setTimeout(() => {
+        els.failStamp.classList.add("hidden");
+        els.failStamp.classList.remove("stamp-active");
+      }, 1100);
+    }
+
+    function updateHud() {
+      els.streakCount.textContent = currentStreak;
+      const tier = getTierInfo(currentStreak);
+      els.liveTierEmoji.textContent = tier.emoji;
+      els.liveTierName.textContent = tier.title;
+      els.liveTierBadge.className =
+        `inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl border text-xs font-extrabold transition-all ${tier.badgeClass}`;
+    }
+
+    function pickRandomPair() {
+      let attempts = 0;
+      while (attempts < 40) {
+        attempts++;
+        const i = Math.floor(Math.random() * allBrands.length);
+        let j = Math.floor(Math.random() * allBrands.length);
+        while (j === i) j = Math.floor(Math.random() * allBrands.length);
+
+        const a = allBrands[i];
+        const b = allBrands[j];
+        const key = [a.name, b.name].sort().join("|");
+
+        if (a.score !== b.score && key !== lastPairKey) {
+          lastPairKey = key;
+          return { A: a, B: b };
+        }
+      }
+      return { A: allBrands[0], B: allBrands[1] };
+    }
+
+    /**
+     * =========================================================================
+     * 8. 타이머 및 게임 루프
+     * =========================================================================
+     */
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      roundEndTime = Date.now() + ROUND_TIME_MS;
+
+      timerInterval = setInterval(() => {
+        const remaining = Math.max(0, roundEndTime - Date.now());
+        const pct = (remaining / ROUND_TIME_MS) * 100;
+        els.timerBar.style.width = `${pct}%`;
+        els.timerText.textContent = `${(remaining / 1000).toFixed(1)}s`;
+
+        if (remaining <= 1500) {
+          els.timerText.classList.remove("text-limeNeon");
+          els.timerText.classList.add("text-rose-400");
+          els.timerBar.className = "h-full rounded-full bg-danger transition-[width] duration-75 ease-linear";
+        } else {
+          els.timerText.classList.add("text-limeNeon");
+          els.timerText.classList.remove("text-rose-400");
+          els.timerBar.className = "h-full rounded-full bg-gradient-to-r from-violetNeon via-limeNeon to-limeNeon transition-[width] duration-75 ease-linear";
+        }
+
+        if (remaining <= 0) {
+          stopTimer();
+          handleAnswer("TIMEOUT");
+        }
+      }, 50);
+    }
+
+    function resetCardUI(side, brand) {
+      const card = els[`card${side}`];
+      const badge = els[`badge${side}`];
+      card.className =
+        "brand-card card-in group relative w-full min-h-[152px] p-5 rounded-3xl bg-card border-2 border-cardBorder hover:border-limeNeon/60 active:scale-[0.985] transition-all flex flex-col justify-between text-left overflow-hidden";
+      card.disabled = false;
+
+      els[`cat${side}`].textContent = brand.category;
+      els[`name${side}`].textContent = brand.name;
+
+      badge.classList.add("hidden");
+      badge.textContent = "";
+      els[`hint${side}`].classList.remove("hidden");
+      els[`scoreWrap${side}`].classList.add("hidden");
+      els[`bar${side}`].style.width = "0%";
+    }
+
+    function loadNextRound() {
+      isLocked = false;
+      currentPair = pickRandomPair();
+
+      const matchTitle =
+        currentPair.A.category === currentPair.B.category
+          ? `${currentPair.A.category} 빅매치`
+          : `${currentPair.A.category} vs ${currentPair.B.category}`;
+      els.categoryBadge.textContent = matchTitle;
+
+      resetCardUI("A", currentPair.A);
+      resetCardUI("B", currentPair.B);
+      updateHud();
+      startTimer();
+    }
+
+    function revealScores(winnerSide, pickedSide) {
+      ["A", "B"].forEach((side) => {
+        const brand = currentPair[side];
+        const card = els[`card${side}`];
+        const badge = els[`badge${side}`];
+        const bar = els[`bar${side}`];
+
+        card.disabled = true;
+        els[`hint${side}`].classList.add("hidden");
+        els[`scoreWrap${side}`].classList.remove("hidden");
+        els[`score${side}`].textContent = `${brand.score.toFixed(1)}점`;
+
+        const isWinner = side === winnerSide;
+        const isPickedWrong = pickedSide === side && !isWinner;
+        const barPct = Math.max(20, Math.min(100, brand.score));
+
+        requestAnimationFrame(() => {
+          bar.style.width = `${barPct}%`;
+        });
+
+        if (isWinner) {
+          card.classList.remove("border-cardBorder");
+          card.classList.add("border-limeNeon", "bg-[#192214]");
+          bar.className = "score-bar-fill h-full rounded-full bg-limeNeon";
+          badge.className = "px-2.5 py-1 rounded-full text-[11px] font-black bg-limeNeon text-ink shrink-0";
+          badge.textContent = "AI 픽 👑";
+          badge.classList.remove("hidden");
+        } else if (isPickedWrong) {
+          card.classList.remove("border-cardBorder");
+          card.classList.add("border-danger", "bg-[#251319]");
+          bar.className = "score-bar-fill h-full rounded-full bg-danger";
+          badge.className = "px-2.5 py-1 rounded-full text-[11px] font-black bg-danger text-white shrink-0";
+          badge.textContent = "탈락 💀";
+          badge.classList.remove("hidden");
+        } else {
+          bar.className = "score-bar-fill h-full rounded-full bg-zinc-500";
+          card.classList.add("opacity-80");
+        }
+      });
+    }
+
+    function handleAnswer(pickedSide) {
+      if (isLocked) return;
+      isLocked = true;
+      stopTimer();
+
+      const winnerSide = currentPair.A.score >= currentPair.B.score ? "A" : "B";
+      const loserSide = winnerSide === "A" ? "B" : "A";
+      const isCorrect = pickedSide === winnerSide;
+
+      revealScores(winnerSide, pickedSide);
+
+      if (isCorrect) {
+        currentStreak += 1;
+        if (currentStreak > maxStreak) maxStreak = currentStreak;
+        updateHud();
+        playSound("correct");
+
+        els.appFrame.classList.remove("flash-lime");
+        void els.appFrame.offsetWidth;
+        els.appFrame.classList.add("flash-lime");
+
+        showMemeToast("장원영이네! (+1 연승)", true);
+
+        setTimeout(() => loadNextRound(), 1100);
+      } else {
+        playSound("wrong");
+        els.appFrame.classList.remove("shake");
+        void els.appFrame.offsetWidth;
+        els.appFrame.classList.add("shake");
+
+        showFailStamp();
+
+        lastMissedInfo = {
+          category:
+            currentPair.A.category === currentPair.B.category
+              ? currentPair.A.category
+              : `${currentPair.A.category} vs ${currentPair.B.category}`,
+          winner: currentPair[winnerSide],
+          loser: currentPair[loserSide],
+          timeout: pickedSide === "TIMEOUT",
+        };
+
+        setTimeout(() => showResultScreen(), 1250);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 9. 결과 화면 및 클립보드 복사
+     * =========================================================================
+     */
+    function refreshResultRankUI(showNewRecord) {
+      if (currentUser) {
+        const info = getUserRankInfo(currentUser);
+        els.resultPlayerLabel.textContent = `${currentUser.name}님의 AI 감각`;
+        els.resultRankPill.textContent = info && info.rank ? `🏆 랭킹 ${info.rank}위` : "🏆 랭킹 -위";
+        els.resultSaveRankLoginBtn.classList.add("hidden");
+      } else {
+        els.resultPlayerLabel.textContent = "게스트님의 AI 감각";
+        els.resultRankPill.textContent = "🏆 미등록 (게스트)";
+        els.resultSaveRankLoginBtn.classList.remove("hidden");
+      }
+
+      if (showNewRecord) {
+        els.resultNewRecordBadge.classList.remove("hidden");
+      } else {
+        els.resultNewRecordBadge.classList.add("hidden");
+      }
+      renderTop3OnResult();
+    }
+
+    function showResultScreen() {
+      const tier = getTierInfo(maxStreak);
+      els.resultEmoji.textContent = tier.emoji;
+      els.resultTierTitle.textContent = tier.resultHeadline;
+      els.resultStreakText.textContent = `이번 ${maxStreak}연승`;
+      els.resultComment.textContent = "아, 이런 걸로 피곤하고 싶지 않다...";
+
+      lastGameIsNewRecord = false;
+      if (currentUser) {
+        const saveRes = upsertScoreForUser(currentUser, maxStreak);
+        lastGameIsNewRecord = saveRes.isNewRecord;
+        pendingGuestScore = null;
+      } else {
+        pendingGuestScore = maxStreak;
+      }
+
+      renderAuthAndRankUI();
+      refreshResultRankUI(lastGameIsNewRecord);
+
+      if (lastMissedInfo) {
+        els.missedBoxTitle.textContent = lastMissedInfo.timeout
+          ? "⏰ 시간 초과로 놓친 대결"
+          : "💥 가장 헷갈렸던 대결";
+        els.missedCategory.textContent = lastMissedInfo.category;
+        els.missedWinnerName.textContent = lastMissedInfo.winner.name;
+        els.missedWinnerScore.textContent = `${lastMissedInfo.winner.score.toFixed(1)}점`;
+        els.missedLoserName.textContent = lastMissedInfo.loser.name;
+        els.missedLoserScore.textContent = `${lastMissedInfo.loser.score.toFixed(1)}점`;
+      }
+
+      showScreen(els.resultScreen);
+    }
+
+    function copyShareText() {
+      const tier = getTierInfo(maxStreak);
+      const displayName = currentUser ? `${currentUser.name}님` : "게스트";
+      const info = getUserRankInfo(currentUser);
+      const rankLine = currentUser && info && info.rank ? `🏆 현재 랭킹: ${info.rank}위 (최고 ${info.bestStreak}연승)` : "";
+      const matchSummary = lastMissedInfo
+        ? `${lastMissedInfo.winner.name}(${lastMissedInfo.winner.score.toFixed(1)}점) vs ${lastMissedInfo.loser.name}(${lastMissedInfo.loser.score.toFixed(1)}점)`
+        : "-";
+
+      const lines = [
+        "[영크크 vs 늙크크 판독기]",
+        `👤 ${displayName}`,
+        `${tier.emoji} ${tier.resultHeadline}`,
+        `🔥 이번 기록: ${maxStreak}연승`,
+        ...(rankLine ? [rankLine] : []),
+        `💥 헷갈린 대결: ${matchSummary}`,
+        "아, 이런 걸로 피곤하고 싶지 않다...",
+        "너도 GenRank AI 감각 테스트해보기 👉 #GenRank",
+      ];
+
+      const textarea = document.createElement("textarea");
+      textarea.value = lines.join("\n");
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+
+      try {
+        document.execCommand("copy");
+        playSound("correct");
+        showStatusToast("✅ 결과 텍스트가 복사됐어요!");
+      } catch (e) {
+        console.warn("복사 실패:", e);
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 10. 이벤트 바인딩 및 초기화
+     * =========================================================================
+     */
+    function startGame() {
+      getAudioCtx();
+      playSound("tap");
+      currentStreak = 0;
+      maxStreak = 0;
+      lastMissedInfo = null;
+      renderAuthAndRankUI();
+      showScreen(els.gameScreen);
+      loadNextRound();
+    }
+
+    function openRankingModal() {
+      playSound("tap");
+      renderRankingModal();
+      openModal("rankingModal");
+    }
+
+    els.startGameBtn.addEventListener("click", startGame);
+    els.retryBtn.addEventListener("click", startGame);
+    els.shareBtn.addEventListener("click", copyShareText);
+    els.cardA.addEventListener("click", () => handleAnswer("A"));
+    els.cardB.addEventListener("click", () => handleAnswer("B"));
+
+    els.headerUserBtn.addEventListener("click", () => {
+      playSound("tap");
+      if (currentUser) openProfileModal();
+      else openModal("loginModal");
+    });
+
+    els.startGoogleLoginBtn.addEventListener("click", () => {
+      playSound("tap");
+      openModal("loginModal");
+    });
+
+    els.resultSaveRankLoginBtn.addEventListener("click", () => {
+      playSound("tap");
+      openModal("loginModal");
+    });
+
+    els.openRankingBtn.addEventListener("click", openRankingModal);
+    els.startRankingBtn.addEventListener("click", openRankingModal);
+    els.resultOpenFullRankBtn.addEventListener("click", openRankingModal);
+
+    els.profileOpenRankBtn.addEventListener("click", () => {
+      closeModal("profileModal");
+      openRankingModal();
+    });
+
+    els.logoutBtn.addEventListener("click", logoutUser);
+
+    els.rankingLoginActionBtn.addEventListener("click", () => {
+      if (currentUser) {
+        closeModal("rankingModal");
+      } else {
+        closeModal("rankingModal");
+        openModal("loginModal");
+      }
+    });
+
+    // 모달 닫기 버튼 & 백드롭 클릭
+    document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        closeModal(btn.getAttribute("data-close-modal"));
+      });
+    });
+
+    document.querySelectorAll(".modal-overlay").forEach((overlay) => {
+      overlay.addEventListener("click", (e) => {
+        if (e.target === overlay) overlay.classList.remove("active");
+      });
+    });
+
+    // 체험용 Google 로그인 폼
+    els.demoGoogleLoginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = els.loginNameInput.value.trim();
+      if (!name) return;
+      const email = els.loginEmailInput.value.trim();
+      const slug = email ? email.toLowerCase() : name.toLowerCase();
+      loginUser({
+        id: `demo_${slug}`,
+        name,
+        email: email || `${name}@gmail.com`,
+        picture: "",
+        authMode: "demo",
+      });
+      els.demoGoogleLoginForm.reset();
+    });
+
+    // 빠른 체험 계정 버튼
+    document.querySelectorAll(".quick-login-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const name = btn.getAttribute("data-quick-name");
+        const email = btn.getAttribute("data-quick-email");
+        loginUser({
+          id: `demo_${email}`,
+          name,
+          email,
+          picture: "",
+          authMode: "demo",
+        });
+      });
+    });
+
+    els.soundToggleBtn.addEventListener("click", () => {
+      sfxEnabled = !sfxEnabled;
+      els.soundIcon.textContent = sfxEnabled ? "🔊" : "🔇";
+      if (sfxEnabled) playSound("tap");
+    });
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      loadAuthAndBoard();
+      renderAuthAndRankUI();
+      initGoogleIdentityServices();
+      syncRemoteLeaderboard();
+
+      const result = await fetchGenRankBrands();
+      allBrands = result.items;
+
+      if (result.source === "live") {
+        els.apiStatusDot.className = "inline-block w-1.5 h-1.5 rounded-full bg-limeNeon shadow-[0_0_8px_#C8FF00]";
+        els.apiStatusText.textContent = "LIVE API 연동";
+        els.apiStatusPill.className =
+          "inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-limeNeon/15 border border-limeNeon/50 text-limeNeon text-[11px] font-bold mb-4";
+        els.footerSourceNote.textContent = "GPT · Gemini · Claude · 네이버 AI 브리핑 평균 (LIVE)";
+      } else {
+        els.apiStatusDot.className = "inline-block w-1.5 h-1.5 rounded-full bg-amber-400";
+        els.apiStatusText.textContent = "DEMO 데이터 모드";
+        els.footerSourceNote.textContent = "GPT · Gemini · Claude · 네이버 AI 브리핑 평균 (DEMO)";
+      }
+    });
+  </script>
+</body>
+</html>
