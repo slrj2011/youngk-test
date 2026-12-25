@@ -53,4 +53,4 @@ GENRANK_API_KEY=your_key_here netlify dev
 
 ## 출처 표기
 
-모든 AI 브랜드 추천 순위 데이터의 출처는 **GenRank.com**(https://www.genrank.com/)입니다.
+모든 AI 브랜드 추천 순위 데이터의 출처는 **GenRank.com**(https://www.genrank.com/)입니다..
