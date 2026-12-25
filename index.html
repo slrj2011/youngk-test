@@ -2,2050 +2,1939 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>영크크 vs 늙크크 판독기 | GenRank.com</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <!-- Pretendard Font -->
-  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <!-- Google Identity Services (실제 Google OAuth 연동용 - GOOGLE_CLIENT_ID 설정 시 활성화) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>영크크 펄스 | AI 브랜드 순위 변화 · 상승세 그래프 · 근처 매장 | 출처: GenRank.com</title>
+  <meta name="description" content="AI가 추천하는 브랜드의 주간 순위 변화, 상승세·하락세 그래프, 공식 사이트 링크, 가까운 매장 위치, 상승 브랜드 예측 게임, 대화형 브리핑 봇을 한 번에 확인하세요. 출처: GenRank.com" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://mellifluous-lokum-57dbd9.netlify.app/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="영크크 펄스 | AI 브랜드 순위 변화 그래프 · 브리핑 봇" />
+  <meta property="og:description" content="매주 달라지는 AI 추천 순위 상승·하락 그래프와 근처 매장 연결, 예측 게임까지. 출처: GenRank.com" />
+  <meta property="og:url" content="https://mellifluous-lokum-57dbd9.netlify.app/" />
+  <meta property="og:image" content="https://mellifluous-lokum-57dbd9.netlify.app/og-image.png" />
+  <meta name="theme-color" content="#F4F3EE" />
+  <link rel="icon" type="image/png" href="og-image.png" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'sans-serif'],
-          },
-          colors: {
-            ink: '#0D0D12',
-            card: '#16161F',
-            cardBorder: '#262635',
-            limeNeon: '#C8FF00',
-            violetNeon: '#7C3AED',
-            danger: '#FF3B5C',
-          }
-        }
-      }
-    }
-  </script>
   <style>
-    * {
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
+    :root {
+      --bg: #F4F3EE;
+      --surface: #FFFFFF;
+      --surface-soft: #ECEAE3;
+      --ink: #111113;
+      --ink-muted: #5C5B56;
+      --ink-subtle: #828078;
+      --line: #DFDDD4;
+      --accent: #2563EB;
+      --accent-soft: #EBF2FF;
+      --up: #0F7B4F;
+      --up-soft: #E6F4ED;
+      --down: #C92A2A;
+      --down-soft: #FDECEC;
+      --warn: #A15200;
+      --warn-soft: #FEF3E2;
+      --radius: 18px;
+      --radius-sm: 12px;
+      --shadow-xs: 0 1px 2px rgba(17,17,19,0.04);
+      --font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Segoe UI", sans-serif;
     }
-    input {
-      user-select: text;
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
     }
+
     body {
-      background-color: #07070A;
-      color: #F8FAFC;
-      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-      margin: 0;
-      padding: 0;
-      overflow-x: hidden;
+      padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
     }
 
-    /* 9:16 모바일 프레임 중앙 정렬 (데스크톱 대응) */
-    .app-frame {
-      width: 100%;
-      min-height: 100dvh;
-      background:
-        radial-gradient(circle at 15% 10%, rgba(124, 58, 237, 0.22), transparent 40%),
-        radial-gradient(circle at 85% 90%, rgba(200, 255, 0, 0.14), transparent 38%),
-        #0D0D12;
-    }
-    @media (min-width: 480px) {
-      .app-frame {
-        max-width: 420px;
-        min-height: min(844px, 94dvh);
-        height: min(844px, 94dvh);
-        border-radius: 32px;
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(200, 255, 0, 0.06);
-        overflow-y: auto;
-      }
+    a { color: inherit; text-decoration: none; }
+    button, input { font-family: inherit; color: inherit; }
+    .num { font-variant-numeric: tabular-nums; }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 16px;
     }
 
-    .app-frame::-webkit-scrollbar { display: none; }
-    .app-frame { -ms-overflow-style: none; scrollbar-width: none; }
-
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    /* PLAY 버튼 글로우 펄스 */
-    @keyframes pulseGlow {
-      0%, 100% {
-        transform: scale(1);
-        box-shadow: 0 0 0 0 rgba(200, 255, 0, 0.45);
-      }
-      50% {
-        transform: scale(1.025);
-        box-shadow: 0 0 24px 4px rgba(200, 255, 0, 0.28);
-      }
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(244, 243, 238, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
     }
-    .btn-bouncy { animation: pulseGlow 2.2s ease-in-out infinite; }
-    .btn-bouncy:active { transform: scale(0.96); }
 
-    /* 티어 프리뷰 웨이브 */
-    @keyframes tierHop {
-      0%, 100% { opacity: 0.55; transform: translateY(0); }
-      50% { opacity: 1; transform: translateY(-4px); }
-    }
-    .tier-step-1 { animation: tierHop 2.4s ease-in-out infinite 0s; }
-    .tier-step-2 { animation: tierHop 2.4s ease-in-out infinite 0.35s; }
-    .tier-step-3 { animation: tierHop 2.4s ease-in-out infinite 0.7s; }
-    .tier-step-4 { animation: tierHop 2.4s ease-in-out infinite 1.05s; }
-
-    /* 정답 네온 라임 플래시 */
-    @keyframes limeFlash {
-      0% { box-shadow: inset 0 0 0 0 rgba(200, 255, 0, 0); }
-      30% { box-shadow: inset 0 0 90px 10px rgba(200, 255, 0, 0.35); }
-      100% { box-shadow: inset 0 0 0 0 rgba(200, 255, 0, 0); }
-    }
-    .flash-lime { animation: limeFlash 0.55s ease-out; }
-
-    /* 오답 흔들림 애니메이션 */
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      15% { transform: translateX(-8px) rotate(-0.6deg); }
-      30% { transform: translateX(8px) rotate(0.6deg); }
-      45% { transform: translateX(-6px); }
-      60% { transform: translateX(6px); }
-      75% { transform: translateX(-3px); }
-      90% { transform: translateX(3px); }
-    }
-    .shake { animation: shake 0.45s cubic-bezier(.36,.07,.19,.97) both; }
-
-    /* 붉은 도장 스탬프 */
-    @keyframes stampSlam {
-      0% { opacity: 0; transform: translate(-50%, -50%) scale(2.1) rotate(-14deg); }
-      60% { opacity: 1; transform: translate(-50%, -50%) scale(0.95) rotate(-10deg); }
-      100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-10deg); }
-    }
-    .stamp-active { animation: stampSlam 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-
-    /* 카드 등장 */
-    @keyframes cardIn {
-      from { opacity: 0; transform: translateY(14px) scale(0.97); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .card-in { animation: cardIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-
-    /* 모달 등장 */
-    @keyframes modalUp {
-      from { opacity: 0; transform: translateY(24px) scale(0.97); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .modal-in { animation: modalUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-
-    /* 토스트 팝업 */
-    @keyframes toastPop {
-      0% { opacity: 0; transform: translate(-50%, 14px) scale(0.9); }
-      15% { opacity: 1; transform: translate(-50%, 0) scale(1.04); }
-      25% { transform: translate(-50%, 0) scale(1); }
-      85% { opacity: 1; transform: translate(-50%, 0) scale(1); }
-      100% { opacity: 0; transform: translate(-50%, -10px) scale(0.96); }
-    }
-    .toast-active { animation: toastPop 1.05s ease forwards; }
-
-    /* 진화 배지 글로우 */
-    .badge-glow-lime { box-shadow: 0 0 18px rgba(200, 255, 0, 0.35); }
-    .badge-glow-violet { box-shadow: 0 0 18px rgba(124, 58, 237, 0.4); }
-
-    .score-bar-fill { transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
-
-    .screen { display: none; }
-    .screen.active { display: flex; }
-
-    .modal-overlay {
-      display: none;
-    }
-    .modal-overlay.active {
+    .topbar-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 16px;
       display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--ink);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: -0.04em;
+      flex-shrink: 0;
+    }
+
+    .brand-title-wrap {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-source {
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .brand-source a {
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-xs);
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .pill-btn:active { transform: scale(0.97); }
+    .pill-btn.primary {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    .avatar-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Status banner */
+    .status-banner {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-banner.warn {
+      background: var(--warn-soft);
+      border-color: #F4D2A0;
+      color: var(--warn);
+    }
+
+    .status-banner.error {
+      background: var(--down-soft);
+      border-color: #F5C2C2;
+      color: var(--down);
+    }
+
+    .status-banner.ok {
+      background: var(--up-soft);
+      border-color: #B7E0C9;
+      color: var(--up);
+    }
+
+    .status-text {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    .mini-retry {
+      border: 1px solid currentColor;
+      background: transparent;
+      color: inherit;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Hero Editorial Block */
+    .hero {
+      padding: 20px 0 14px;
+    }
+
+    .eyebrow-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink-muted);
+    }
+
+    .tag.blue {
+      background: var(--accent-soft);
+      border-color: #C7DCFF;
+      color: var(--accent);
+    }
+
+    .tag.up {
+      background: var(--up-soft);
+      border-color: #B7E0C9;
+      color: var(--up);
+    }
+
+    .tag.down {
+      background: var(--down-soft);
+      border-color: #F5C2C2;
+      color: var(--down);
+    }
+
+    .hero h1 {
+      font-size: clamp(28px, 7.2vw, 40px);
+      line-height: 1.12;
+      letter-spacing: -0.035em;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .hero h1 span.accent { color: var(--accent); }
+
+    .hero-sub {
+      font-size: 14px;
+      color: var(--ink-muted);
+      max-width: 560px;
+    }
+
+    /* Horizontal Category Chips */
+    .chip-row {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 10px 0 14px;
+      scrollbar-width: none;
+    }
+    .chip-row::-webkit-scrollbar { display: none; }
+
+    .cat-chip {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-muted);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.14s ease;
+    }
+
+    .cat-chip.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    /* Bento Grid */
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .bento-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 15px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .bento-card.span-2 {
+      grid-column: span 2;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .kpi-big {
+      font-size: clamp(24px, 6vw, 32px);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .kpi-big.up { color: var(--up); }
+    .kpi-big.down { color: var(--down); }
+
+    .kpi-foot {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    /* Chart Card */
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .card-desc {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .legend-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .legend-btn.active {
+      background: var(--surface);
+      border-color: var(--ink);
+    }
+
+    .legend-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .svg-chart-wrap {
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .svg-chart-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Brand List Cards */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 18px 0 10px;
+    }
+
+    .section-head h2 {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .brand-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 15px;
+      box-shadow: var(--shadow-xs);
+      transition: border-color 0.14s ease;
+    }
+
+    .brand-card.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .brand-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .rank-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      font-weight: 900;
+      font-size: 15px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .rank-box.top1 {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .brand-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .brand-name-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .brand-name {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-reason {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-top: 3px;
+    }
+
+    .score-col {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .score-val {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .delta-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 11.5px;
+      font-weight: 800;
+      margin-top: 3px;
+    }
+    .delta-badge.up { color: var(--up); }
+    .delta-badge.down { color: var(--down); }
+    .delta-badge.flat { color: var(--ink-subtle); }
+
+    .spark-wrap {
+      margin: 10px 0;
+      padding: 8px 10px;
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .spark-meta {
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .action-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .act-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    .act-btn:hover { background: var(--surface-soft); }
+    .act-btn.blue {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+    .act-btn.dark {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    /* Bot Tab */
+    .bot-shell {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bot-log {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 54vh;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .msg {
+      padding: 12px 14px;
+      border-radius: 16px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      max-width: 92%;
+    }
+
+    .msg.bot {
+      align-self: flex-start;
+      background: var(--bg);
+      border: 1px solid var(--line);
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .bot-card-inline {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+    }
+
+    .bot-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    .bot-input {
+      flex: 1;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 14px;
+      outline: none;
+    }
+    .bot-input:focus { border-color: var(--accent); background: var(--surface); }
+
+    .bot-send {
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      border-radius: 12px;
+      padding: 0 16px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* Game Tab */
+    .game-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .vs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .vs-btn {
+      border: 1.5px solid var(--line);
+      background: var(--bg);
+      border-radius: 16px;
+      padding: 18px 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+    .vs-btn:active { transform: scale(0.98); }
+    .vs-btn.correct { background: var(--up-soft); border-color: var(--up); }
+    .vs-btn.wrong { background: var(--down-soft); border-color: var(--down); }
+
+    .vs-cat {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .vs-brand {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      margin: 5px 0 4px;
+    }
+
+    .vs-hint {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .result-box {
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      margin-top: 10px;
+    }
+
+    /* Ranking Tab */
+    .rank-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+
+    .rank-num {
+      width: 28px;
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--ink-muted);
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .rank-num.podium { color: var(--accent); }
+
+    .rank-user {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .rank-name {
+      font-size: 14px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rank-streak {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 26px;
+      padding: 18px 0 10px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--ink-muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .footer a { text-decoration: underline; text-underline-offset: 2px; font-weight: 700; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--line);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .bottom-nav-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      padding: 10px 4px 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-subtle);
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--accent);
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.18s ease;
+      z-index: 80;
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17,17,19,0.42);
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface);
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      padding: 20px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+
+    .modal-sub {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-bottom: 14px;
+    }
+
+    #g_id_signin_slot {
+      display: flex;
+      justify-content: center;
+      margin: 10px 0;
+      min-height: 44px;
+    }
+
+    @media (max-width: 440px) {
+      .bento { grid-template-columns: 1fr; }
+      .bento-card.span-2 { grid-column: span 1; }
+      .vs-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
-<body class="flex items-center justify-center min-h-[100dvh] sm:py-5">
-  <!-- 9:16 모바일 앱 프레임 -->
-  <main id="appFrame" class="app-frame relative flex flex-col justify-between p-5 select-none overflow-hidden">
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand-mark" href="#trends" onclick="event.preventDefault(); switchTab('trends');">
+        <div class="brand-logo" aria-hidden="true">GP</div>
+        <div class="brand-title-wrap">
+          <div class="brand-title">영크크 펄스</div>
+          <div class="brand-source">출처: <a href="https://www.genrank.com/" target="_blank" rel="noopener noreferrer">GenRank.com</a></div>
+        </div>
+      </a>
+      <div class="header-actions">
+        <button class="pill-btn" id="gpsBtn" type="button" onclick="requestLocation()" aria-label="내 위치 설정">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span id="gpsLabel">내 위치</span>
+        </button>
+        <button class="pill-btn primary" id="authBtn" type="button" onclick="openAuthModal()">
+          <span id="authBtnText">로그인</span>
+        </button>
+      </div>
+    </div>
+  </header>
 
-    <!-- 오답 시 찍히는 붉은 도장 -->
-    <div
-      id="failStamp"
-      class="hidden pointer-events-none fixed left-1/2 top-1/2 z-50 px-6 py-3 rounded-2xl border-4 border-danger bg-ink/85 text-danger font-black text-2xl tracking-tight shadow-[0_0_30px_rgba(255,59,92,0.5)] whitespace-nowrap"
-    >
-      밤티 / 줴줴이야(GG)
+  <main class="container">
+    <!-- Live API / Slow / Empty / Error Notice Banner -->
+    <div id="apiBanner" class="status-banner" role="status" aria-live="polite">
+      <div class="status-text">
+        <span class="status-dot"></span>
+        <span id="apiBannerMsg">GenRank.com API 측정 주를 확인하는 중입니다...</span>
+      </div>
+      <button id="apiRetryBtn" class="mini-retry" type="button" onclick="loadGenRankData(true)">다시 시도</button>
     </div>
 
-    <!-- 상단 공통 유틸 바 (한 줄 유지) -->
-    <header class="flex items-center justify-between gap-2 z-20 mb-2">
-      <div class="flex items-center gap-1.5 shrink-0">
-        <span class="inline-block w-2 h-2 rounded-full bg-limeNeon shadow-[0_0_10px_#C8FF00]"></span>
-        <span class="text-[11px] font-extrabold tracking-wider text-zinc-300 uppercase">GenRank</span>
+    <!-- TAB 1: TRENDS -->
+    <section id="view-trends" class="view active" aria-label="순위 변화 그래프">
+      <div class="hero">
+        <div class="eyebrow-row">
+          <span class="tag blue" id="weekBadge">측정 주 확인 중</span>
+          <span class="tag" id="dataModeBadge">예시 추이 · API 연동 대기</span>
+        </div>
+        <h1>이번 주 <span class="accent">뜨고 지는</span><br />AI 추천 브랜드</h1>
+        <p class="hero-sub">주간 순위 변화와 상승·하락 폭을 그래프로 보고, 바로 공식 페이지와 가까운 매장으로 이어집니다.</p>
       </div>
 
-      <div class="flex items-center gap-1.5 min-w-0">
-        <!-- 로그인/프로필 버튼 -->
-        <button
-          id="headerUserBtn"
-          type="button"
-          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold text-white hover:bg-white/15 active:scale-95 transition max-w-[138px] shrink"
-        >
-          <span id="headerUserAvatar" class="w-4 h-4 rounded-full bg-white flex items-center justify-center shrink-0 overflow-hidden">
-            <!-- Google G mini icon -->
-            <svg class="w-3 h-3" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
-              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
-              <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
-              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
-            </svg>
-          </span>
-          <span id="headerUserName" class="truncate">로그인</span>
-        </button>
+      <div class="chip-row" id="categoryChips" role="tablist" aria-label="카테고리 선택"></div>
 
-        <!-- 랭킹 모달 열기 버튼 -->
-        <button
-          id="openRankingBtn"
-          type="button"
-          aria-label="랭킹 보기"
-          class="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-violetNeon/20 border border-violetNeon/45 text-[11px] font-extrabold text-violet-200 hover:bg-violetNeon/30 active:scale-95 transition shrink-0"
-        >
-          <span>🏆</span>
-          <span id="headerRankBadge" class="tabular-nums">랭킹</span>
-        </button>
-
-        <!-- 효과음 토글 -->
-        <button
-          id="soundToggleBtn"
-          type="button"
-          aria-label="효과음 켜기/끄기"
-          class="flex items-center justify-center w-8 h-7 rounded-full bg-white/5 border border-white/10 text-xs font-semibold text-zinc-300 hover:bg-white/10 active:scale-95 transition shrink-0"
-        >
-          <span id="soundIcon">🔊</span>
-        </button>
-      </div>
-    </header>
-
-    <!-- ========================================== -->
-    <!-- 1. 시작 화면 (Start Screen)                 -->
-    <!-- ========================================== -->
-    <section id="startScreen" class="screen active flex-col flex-1 justify-between py-2">
-      <div class="flex flex-col items-center text-center mt-2">
-        <!-- 데이터 상태 알약 배지 -->
-        <div
-          id="apiStatusPill"
-          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violetNeon/20 border border-violetNeon/50 text-violet-200 text-[11px] font-bold mb-4"
-        >
-          <span id="apiStatusDot" class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-          <span id="apiStatusText">DEMO 데이터 모드</span>
+      <div class="bento">
+        <div class="bento-card">
+          <div class="kpi-label">이번 주 급상승</div>
+          <div class="kpi-big up num" id="kpiRiserName">-</div>
+          <div class="kpi-foot num" id="kpiRiserDelta">출처: GenRank.com</div>
+        </div>
+        <div class="bento-card">
+          <div class="kpi-label">하락 주의</div>
+          <div class="kpi-big down num" id="kpiDropName">-</div>
+          <div class="kpi-foot num" id="kpiDropDelta">출처: GenRank.com</div>
         </div>
 
-        <!-- 메인 타이틀 -->
-        <h1 class="text-[2rem] leading-[1.16] font-black tracking-tight text-white mb-2.5">
-          <span class="text-limeNeon">영크크</span> vs <span class="text-violet-400">늙크크</span><br />판독기
-        </h1>
-
-        <!-- 서브타이틀 -->
-        <p class="text-[0.9rem] leading-relaxed text-zinc-300 max-w-[270px] mb-5">
-          ChatGPT·Gemini·Claude가<br />더 높게 추천한 브랜드는?
-        </p>
-
-        <!-- 로그인 상태별 프로필 & 내 랭킹 카드 -->
-        <div id="startAuthCard" class="w-full mb-4">
-          <!-- 로그아웃 상태 -->
-          <div id="startLoggedOutBox" class="w-full p-3.5 rounded-2xl bg-card/90 border border-cardBorder flex flex-col gap-2.5">
-            <p class="text-[11px] font-semibold text-zinc-400">
-              Google 로그인하고 <span class="text-limeNeon font-bold">이름·최고기록·랭킹</span>을 남겨보세요
-            </p>
-            <button
-              id="startGoogleLoginBtn"
-              type="button"
-              class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-zinc-100 active:scale-[0.98] transition text-zinc-900 font-extrabold text-sm flex items-center justify-center gap-2.5 shadow-md"
-            >
-              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
-                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
-                <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
-                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
-              </svg>
-              <span>Google 계정으로 로그인</span>
-            </button>
+        <div class="bento-card span-2">
+          <div class="card-head">
+            <div>
+              <div class="card-title" id="chartTitle">주간 추천 점수 추이</div>
+              <div class="card-desc">브랜드 버튼을 눌러 그래프에서 강조하거나 비교하세요.</div>
+            </div>
+            <a class="tag" id="genrankCatLink" href="https://www.genrank.com/" target="_blank" rel="noopener noreferrer">GenRank 원문 ↗</a>
           </div>
-
-          <!-- 로그인 상태 -->
-          <div id="startLoggedInBox" class="hidden w-full p-3.5 rounded-2xl bg-gradient-to-r from-violetNeon/20 via-card to-limeNeon/10 border border-limeNeon/35 flex items-center justify-between gap-3 text-left">
-            <div class="flex items-center gap-3 min-w-0">
-              <div id="startUserAvatar" class="w-10 h-10 rounded-full bg-violetNeon text-white font-black text-base flex items-center justify-center shrink-0 overflow-hidden border border-limeNeon/60">
-                U
-              </div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
-                  <span id="startUserName" class="text-sm font-black text-white truncate">사용자</span>
-                  <span class="px-1.5 py-0.5 rounded bg-limeNeon/20 text-limeNeon text-[9px] font-black shrink-0">Google</span>
-                </div>
-                <p id="startUserStats" class="text-[11px] font-semibold text-zinc-300 mt-0.5">
-                  최고 0연승 · 아직 기록 없음
-                </p>
-              </div>
-            </div>
-            <div class="text-right shrink-0">
-              <div class="text-[10px] font-bold text-zinc-400">내 랭킹</div>
-              <div id="startUserRank" class="text-lg font-black text-limeNeon tabular-nums leading-tight">-</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 티어 사다리 프리뷰 -->
-        <div class="w-full bg-card/90 border border-cardBorder rounded-2xl p-3.5 mb-4">
-          <p class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-2.5">연승할수록 진화하는 내 감각</p>
-          <div class="flex items-center justify-between gap-1 text-[11px] font-extrabold">
-            <div class="tier-step-1 flex-1 py-2 px-1 rounded-xl bg-zinc-800/80 text-zinc-400 border border-white/5">
-              <div class="text-base mb-0.5">🦕</div>
-              <div>늙크크</div>
-            </div>
-            <span class="text-zinc-600 text-[10px]">→</span>
-            <div class="tier-step-2 flex-1 py-2 px-1 rounded-xl bg-blue-950/60 text-blue-300 border border-blue-500/20">
-              <div class="text-base mb-0.5">🙂</div>
-              <div>평범</div>
-            </div>
-            <span class="text-zinc-600 text-[10px]">→</span>
-            <div class="tier-step-3 flex-1 py-2 px-1 rounded-xl bg-violetNeon/25 text-violet-200 border border-violetNeon/40">
-              <div class="text-base mb-0.5">🔥</div>
-              <div>영크크</div>
-            </div>
-            <span class="text-zinc-600 text-[10px]">→</span>
-            <div class="tier-step-4 flex-1 py-2 px-1 rounded-xl bg-limeNeon/15 text-limeNeon border border-limeNeon/40">
-              <div class="text-base mb-0.5">🤖</div>
-              <div>AI 그 자체</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 룰 요약 칩 -->
-        <div class="flex flex-wrap justify-center gap-1.5 text-[11px] text-zinc-300 mb-3">
-          <span class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10">⏱ 5초 안에 선택</span>
-          <span class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10">🏆 실시간 랭킹</span>
-          <span class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10">📸 결과 카드 공유</span>
+          <div class="legend-row" id="chartLegend"></div>
+          <div class="svg-chart-wrap" id="mainChartWrap"></div>
         </div>
       </div>
 
-      <!-- 하단 PLAY 버튼 & 랭킹 보기 -->
-      <div class="flex flex-col gap-2.5 mt-auto">
-        <button
-          id="startGameBtn"
-          type="button"
-          class="btn-bouncy w-full py-4 rounded-2xl bg-limeNeon text-ink font-black text-xl tracking-wide shadow-lg flex items-center justify-center gap-2"
-        >
-          <span>PLAY</span>
-          <span class="text-xl">→</span>
-        </button>
-
-        <button
-          id="startRankingBtn"
-          type="button"
-          class="w-full py-2.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-200 font-bold text-xs flex items-center justify-center gap-1.5 active:scale-[0.98] transition"
-        >
-          <span>🏆</span>
-          <span>TOP 100 랭킹 보기</span>
-          <span id="startTopPreview" class="text-limeNeon font-extrabold"></span>
-        </button>
-
-        <p class="text-center text-[10px] text-zinc-500 font-medium">
-          GenRank.com AI 브랜드 순위 맞추기 · 9:16 Reels Edition
-        </p>
+      <div class="section-head">
+        <h2 id="brandListHeading">카테고리 브랜드 상세</h2>
+        <button class="pill-btn" type="button" onclick="switchTab('bot')">봇에게 물어보기</button>
       </div>
+      <div class="brand-list" id="brandList"></div>
     </section>
 
-    <!-- ========================================== -->
-    <!-- 2. 게임 플레이 화면 (Gameplay Screen)       -->
-    <!-- ========================================== -->
-    <section id="gameScreen" class="screen flex-col flex-1 justify-between py-1">
-      <!-- 상단 HUD -->
-      <div class="w-full space-y-2.5">
-        <!-- 현재 플레이어 & 최고기록 바 -->
-        <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-[11px]">
-          <div class="flex items-center gap-1.5 min-w-0">
-            <span id="gamePlayerEmoji" class="text-xs">👤</span>
-            <span id="gamePlayerName" class="font-extrabold text-zinc-100 truncate">게스트</span>
-          </div>
-          <span id="gamePlayerRankInfo" class="font-bold text-zinc-400 tabular-nums shrink-0">랭킹 기록 중</span>
+    <!-- TAB 2: BRIEFING BOT -->
+    <section id="view-bot" class="view" aria-label="대화형 브리핑 봇">
+      <div class="hero">
+        <div class="eyebrow-row">
+          <span class="tag blue">실시간 데이터 브리핑</span>
+          <span class="tag">출처: GenRank.com</span>
         </div>
-
-        <div class="flex items-center justify-between">
-          <!-- 연승 카운터 -->
-          <div class="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-card border border-cardBorder">
-            <span class="text-xs font-bold text-zinc-400">연승</span>
-            <span id="streakCount" class="text-xl font-black text-limeNeon tabular-nums">0</span>
-          </div>
-
-          <!-- 진화 티어 배지 -->
-          <div id="liveTierBadge" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-zinc-800/90 border border-white/10 text-xs font-extrabold text-zinc-200 transition-all">
-            <span id="liveTierEmoji">🦕</span>
-            <span id="liveTierName">늙크크</span>
-          </div>
-        </div>
-
-        <!-- 5.0초 카운트다운 타이머 바 -->
-        <div class="w-full">
-          <div class="flex justify-between items-center text-[11px] font-bold mb-1.5 px-0.5">
-            <span class="text-zinc-400">AI 추천 지수 더 높은 쪽을 탭!</span>
-            <span id="timerText" class="text-limeNeon tabular-nums font-black">5.0s</span>
-          </div>
-          <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden p-[2px]">
-            <div
-              id="timerBar"
-              class="h-full rounded-full bg-gradient-to-r from-violetNeon via-limeNeon to-limeNeon transition-[width] duration-75 ease-linear"
-              style="width: 100%;"
-            ></div>
-          </div>
-        </div>
+        <h1>궁금한 브랜드,<br /><span class="accent">봇에게 바로</span> 물어보세요</h1>
+        <p class="hero-sub">상승세·하락세 브랜드, 경쟁사 점수 차이, 공식 링크와 가까운 매장 찾기까지 카드로 바로 답합니다.</p>
       </div>
 
-      <!-- 중앙 브랜드 대결 영역 -->
-      <div class="flex-1 flex flex-col justify-center my-4">
-        <div class="flex justify-center mb-3">
-          <span
-            id="categoryBadge"
-            class="px-4 py-1.5 rounded-full bg-violetNeon/20 border border-violetNeon/45 text-violet-200 text-xs font-extrabold tracking-wide"
-          >
-            ☕ 커피/카페
-          </span>
-        </div>
-
-        <div class="relative flex flex-col gap-3">
-          <!-- 상단 브랜드 카드 A -->
-          <button
-            id="cardA"
-            type="button"
-            data-side="A"
-            class="brand-card group relative w-full min-h-[152px] p-5 rounded-3xl bg-card border-2 border-cardBorder hover:border-limeNeon/60 active:scale-[0.985] transition-all flex flex-col justify-between text-left overflow-hidden"
-          >
-            <div class="flex items-start justify-between w-full gap-3">
-              <div>
-                <div id="catA" class="inline-block px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[10px] font-bold text-zinc-300 mb-1.5">커피/카페</div>
-                <div id="nameA" class="text-2xl font-black text-white tracking-tight leading-tight">스타벅스</div>
-              </div>
-              <div id="badgeA" class="hidden px-2.5 py-1 rounded-full text-[11px] font-black shrink-0"></div>
-            </div>
-
-            <div class="w-full mt-4">
-              <div id="hintA" class="text-xs font-semibold text-zinc-500 flex items-center justify-between">
-                <span>탭해서 선택하기</span>
-                <span class="text-zinc-600 group-hover:text-limeNeon transition">GenRank ?</span>
-              </div>
-              <div id="scoreWrapA" class="hidden">
-                <div class="flex items-baseline justify-between mb-1.5">
-                  <span class="text-[11px] font-bold text-zinc-400">GenRank 지수</span>
-                  <span id="scoreA" class="text-2xl font-black text-white tabular-nums">0.0점</span>
-                </div>
-                <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
-                  <div id="barA" class="score-bar-fill h-full rounded-full bg-limeNeon" style="width: 0%;"></div>
-                </div>
-              </div>
-            </div>
-          </button>
-
-          <!-- 중앙 VS 배지 -->
-          <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 pointer-events-none">
-            <div class="w-12 h-12 rounded-full bg-ink border-2 border-limeNeon shadow-[0_0_20px_rgba(200,255,0,0.35)] flex items-center justify-center font-black text-sm text-limeNeon tracking-tight">
-              VS
-            </div>
-          </div>
-
-          <!-- 하단 브랜드 카드 B -->
-          <button
-            id="cardB"
-            type="button"
-            data-side="B"
-            class="brand-card group relative w-full min-h-[152px] p-5 rounded-3xl bg-card border-2 border-cardBorder hover:border-limeNeon/60 active:scale-[0.985] transition-all flex flex-col justify-between text-left overflow-hidden"
-          >
-            <div class="flex items-start justify-between w-full gap-3">
-              <div>
-                <div id="catB" class="inline-block px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[10px] font-bold text-zinc-300 mb-1.5">커피/카페</div>
-                <div id="nameB" class="text-2xl font-black text-white tracking-tight leading-tight">메가MGC커피</div>
-              </div>
-              <div id="badgeB" class="hidden px-2.5 py-1 rounded-full text-[11px] font-black shrink-0"></div>
-            </div>
-
-            <div class="w-full mt-4">
-              <div id="hintB" class="text-xs font-semibold text-zinc-500 flex items-center justify-between">
-                <span>탭해서 선택하기</span>
-                <span class="text-zinc-600 group-hover:text-limeNeon transition">GenRank ?</span>
-              </div>
-              <div id="scoreWrapB" class="hidden">
-                <div class="flex items-baseline justify-between mb-1.5">
-                  <span class="text-[11px] font-bold text-zinc-400">GenRank 지수</span>
-                  <span id="scoreB" class="text-2xl font-black text-white tabular-nums">0.0점</span>
-                </div>
-                <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
-                  <div id="barB" class="score-bar-fill h-full rounded-full bg-violetNeon" style="width: 0%;"></div>
-                </div>
-              </div>
-            </div>
-          </button>
-        </div>
+      <div class="chip-row" aria-label="추천 질문">
+        <button class="cat-chip" type="button" onclick="askBot('이번 주 급상승 커피 브랜드 알려줘')">급상승 커피</button>
+        <button class="cat-chip" type="button" onclick="askBot('하락세 브랜드는 어디야?')">하락세 브랜드</button>
+        <button class="cat-chip" type="button" onclick="askBot('가까운 올리브영 찾아줘')">가까운 올리브영</button>
+        <button class="cat-chip" type="button" onclick="askBot('배달 1위 비교해줘')">배달 1위 비교</button>
+        <button class="cat-chip" type="button" onclick="askBot('러닝화 추천 추이 알려줘')">러닝화 추이</button>
       </div>
 
-      <!-- 하단 출처 노트 -->
-      <div id="footerSourceNote" class="text-center text-[11px] text-zinc-500 font-medium pb-1">
-        GPT · Gemini · Claude · 네이버 AI 브리핑 평균 (DEMO)
-      </div>
-    </section>
-
-    <!-- ========================================== -->
-    <!-- 3. 결과 카드 화면 (Instagram Story Ready)  -->
-    <!-- ========================================== -->
-    <section id="resultScreen" class="screen flex-col flex-1 justify-between py-2">
-      <div class="relative w-full rounded-[28px] p-5 bg-gradient-to-b from-[#1A162B] via-[#13131C] to-[#0E1310] border border-white/15 shadow-2xl overflow-hidden flex flex-col justify-between my-auto">
-        <div class="absolute -top-12 -right-12 w-36 h-36 rounded-full bg-limeNeon/20 blur-2xl pointer-events-none"></div>
-        <div class="absolute -bottom-12 -left-12 w-36 h-36 rounded-full bg-violetNeon/30 blur-2xl pointer-events-none"></div>
-
-        <!-- 카드 헤더 -->
-        <div class="relative flex items-center justify-between mb-3">
-          <span class="text-[11px] font-extrabold tracking-wider text-limeNeon uppercase">GenRank.com</span>
-          <span id="resultRankPill" class="px-2.5 py-1 rounded-full bg-limeNeon/15 border border-limeNeon/40 text-[10px] font-black text-limeNeon tabular-nums">🏆 랭킹 -위</span>
-        </div>
-
-        <!-- 최종 등급 & 밈 문구 -->
-        <div class="relative text-center my-1.5">
-          <div id="resultEmoji" class="text-5xl mb-1.5 drop-shadow-lg">🔥</div>
-          <p id="resultPlayerLabel" class="text-xs font-bold text-zinc-300 mb-0.5">게스트님의 AI 감각</p>
-          <h2 id="resultTierTitle" class="text-2xl font-black tracking-tight text-white mb-2">영크크 상위 8%</h2>
-
-          <div class="flex items-center justify-center gap-1.5 flex-wrap mb-2.5">
-            <span id="resultStreakText" class="px-3.5 py-1 rounded-full bg-limeNeon text-ink text-xs font-black">이번 6연승</span>
-            <span id="resultNewRecordBadge" class="hidden px-2.5 py-1 rounded-full bg-violetNeon text-white text-[10px] font-black">✨ 신기록!</span>
-          </div>
-
-          <p id="resultComment" class="text-xs font-medium text-zinc-300 leading-relaxed max-w-[260px] mx-auto">
-            아, 이런 걸로 피곤하고 싶지 않다...
-          </p>
-        </div>
-
-        <!-- 가장 헷갈렸던 대결 비교 박스 -->
-        <div id="missedBox" class="relative mt-4 p-3.5 rounded-2xl bg-black/45 border border-white/10">
-          <div class="flex items-center justify-between mb-2">
-            <span id="missedBoxTitle" class="text-[11px] font-extrabold text-rose-400">💥 가장 헷갈렸던 대결</span>
-            <span id="missedCategory" class="text-[10px] font-bold text-zinc-400 bg-white/5 px-2 py-0.5 rounded-full">커피/카페</span>
-          </div>
-
-          <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-limeNeon/10 border border-limeNeon/30">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="text-sm">👑</span>
-                <span id="missedWinnerName" class="text-xs font-black text-white truncate">스타벅스</span>
-              </div>
-              <span id="missedWinnerScore" class="text-xs font-black text-limeNeon tabular-nums shrink-0">94.6점</span>
-            </div>
-
-            <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-rose-500/10 border border-rose-500/30">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="text-sm">💀</span>
-                <span id="missedLoserName" class="text-xs font-bold text-zinc-200 truncate">이디야커피</span>
-              </div>
-              <span id="missedLoserScore" class="text-xs font-black text-rose-400 tabular-nums shrink-0">74.8점</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- 미니 TOP 3 랭킹 -->
-        <div class="relative mt-3.5 p-3 rounded-2xl bg-white/[0.04] border border-white/10">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-[10px] font-extrabold text-zinc-300 tracking-wide">🏆 실시간 TOP 3</span>
-            <button id="resultOpenFullRankBtn" type="button" class="text-[10px] font-bold text-limeNeon hover:underline">전체 보기 →</button>
-          </div>
-          <div id="resultTop3List" class="space-y-1.5 text-xs"></div>
-        </div>
-
-        <!-- 게스트 로그인 유도 배너 -->
-        <button
-          id="resultSaveRankLoginBtn"
-          type="button"
-          class="hidden relative mt-3 w-full py-2 px-3 rounded-xl bg-white text-zinc-900 text-[11px] font-extrabold flex items-center justify-center gap-1.5 hover:bg-zinc-100 active:scale-[0.98] transition"
-        >
-          <span>G</span>
-          <span>Google 로그인해서 이 기록 랭킹에 저장하기</span>
-        </button>
-
-        <!-- 워터마크 -->
-        <div class="relative flex items-center justify-between mt-3.5 pt-2.5 border-t border-white/10 text-[10px] text-zinc-400 font-semibold">
-          <span>영크크 vs 늙크크 판독기</span>
-          <span>#GenRank #AI추천순위</span>
-        </div>
-      </div>
-
-      <!-- 하단 액션 버튼 -->
-      <div class="grid grid-cols-2 gap-2.5 mt-3">
-        <button
-          id="shareBtn"
-          type="button"
-          class="py-3.5 rounded-2xl bg-violetNeon hover:bg-violet-600 active:scale-[0.98] transition text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-lg"
-        >
-          <span>📋</span>
-          <span>결과 복사</span>
-        </button>
-        <button
-          id="retryBtn"
-          type="button"
-          class="py-3.5 rounded-2xl bg-limeNeon hover:brightness-105 active:scale-[0.98] transition text-ink font-black text-sm flex items-center justify-center gap-1.5"
-        >
-          <span>🔄</span>
-          <span>다시 도전</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- ========================================== -->
-    <!-- 모달 1: Google 로그인 모달                  -->
-    <!-- ========================================== -->
-    <div id="loginModal" class="modal-overlay fixed inset-0 z-50 bg-black/75 backdrop-blur-sm items-center justify-center p-4">
-      <div class="modal-in w-full max-w-[360px] rounded-3xl bg-[#16161F] border border-white/15 p-5 shadow-2xl">
-        <div class="flex items-start justify-between mb-3">
-          <div>
-            <h3 class="text-lg font-black text-white flex items-center gap-2">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
-                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
-                <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
-                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
-              </svg>
-              <span>Google 로그인</span>
-            </h3>
-            <p class="text-[11px] text-zinc-400 mt-1">로그인하면 내 이름과 최고 연승이 랭킹에 등록됩니다.</p>
-          </div>
-          <button type="button" data-close-modal="loginModal" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-zinc-300 font-bold text-sm">✕</button>
-        </div>
-
-        <!-- 실제 Google Identity Services 버튼 컨테이너 (GOOGLE_CLIENT_ID 설정 시 표시) -->
-        <div id="gisButtonContainer" class="hidden my-3 flex justify-center"></div>
-
-        <!-- 현재 모드 안내 -->
-        <div id="loginModeNotice" class="mb-3 p-2.5 rounded-xl bg-amber-500/10 border border-amber-400/30 text-[11px] text-amber-200 leading-snug">
-          현재 <b>체험용 Google 로그인</b> 모드입니다. 아래에 닉네임(이름)을 입력하거나 샘플 계정으로 바로 테스트할 수 있어요.
-        </div>
-
-        <!-- 빠른 계정 입력 폼 -->
-        <form id="demoGoogleLoginForm" class="space-y-2.5">
-          <div>
-            <label for="loginNameInput" class="block text-[11px] font-bold text-zinc-300 mb-1">표시할 이름 (닉네임)</label>
-            <input
-              id="loginNameInput"
-              type="text"
-              maxlength="16"
-              placeholder="예: 김민수"
-              required
-              class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/15 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-limeNeon"
-            />
-          </div>
-          <div>
-            <label for="loginEmailInput" class="block text-[11px] font-bold text-zinc-300 mb-1">Google 이메일 (선택)</label>
-            <input
-              id="loginEmailInput"
-              type="email"
-              maxlength="40"
-              placeholder="example@gmail.com"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/15 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-limeNeon"
-            />
-          </div>
-          <button
-            type="submit"
-            class="w-full py-3 rounded-xl bg-limeNeon text-ink font-black text-sm hover:brightness-105 active:scale-[0.98] transition mt-1"
-          >
-            이 이름으로 Google 로그인하기
-          </button>
+      <div class="bot-shell">
+        <div class="bot-log" id="botLog"></div>
+        <form class="bot-form" onsubmit="event.preventDefault(); submitBotInput();">
+          <input class="bot-input" id="botInput" type="text" placeholder="예: 메가MGC커피 순위 변화, 가까운 스타벅스" autocomplete="off" />
+          <button class="bot-send" type="submit">전송</button>
         </form>
-
-        <!-- 원클릭 체험 계정 -->
-        <div class="mt-3 pt-3 border-t border-white/10">
-          <p class="text-[10px] font-bold text-zinc-500 mb-2">빠른 체험 계정 선택</p>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" data-quick-name="박지훈" data-quick-email="jihun.park@gmail.com" class="quick-login-btn py-2 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left flex items-center gap-2 transition">
-              <span class="w-6 h-6 rounded-full bg-violetNeon text-white text-[11px] font-black flex items-center justify-center shrink-0">박</span>
-              <span class="text-xs font-bold text-zinc-200 truncate">박지훈</span>
-            </button>
-            <button type="button" data-quick-name="최서연" data-quick-email="seoyeon.c@gmail.com" class="quick-login-btn py-2 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left flex items-center gap-2 transition">
-              <span class="w-6 h-6 rounded-full bg-emerald-500 text-white text-[11px] font-black flex items-center justify-center shrink-0">최</span>
-              <span class="text-xs font-bold text-zinc-200 truncate">최서연</span>
-            </button>
-          </div>
-        </div>
       </div>
-    </div>
+    </section>
 
-    <!-- ========================================== -->
-    <!-- 모달 2: 전체 랭킹 모달 (Leaderboard)        -->
-    <!-- ========================================== -->
-    <div id="rankingModal" class="modal-overlay fixed inset-0 z-50 bg-black/75 backdrop-blur-sm items-center justify-center p-4">
-      <div class="modal-in w-full max-w-[380px] max-h-[82dvh] rounded-3xl bg-[#16161F] border border-white/15 p-5 shadow-2xl flex flex-col">
-        <div class="flex items-start justify-between mb-3 shrink-0">
+    <!-- TAB 3: RISING PICK GAME -->
+    <section id="view-game" class="view" aria-label="상승세 예측 게임">
+      <div class="hero">
+        <div class="eyebrow-row">
+          <span class="tag blue">연속 기록 <span class="num" id="gameStreak">0</span>연승</span>
+          <span class="tag">최고 <span class="num" id="gameBest">0</span>연승</span>
+        </div>
+        <h1>이번 주 <span class="accent">더 많이 오른</span><br />브랜드를 찍어보세요</h1>
+        <p class="hero-sub">이전 '영크크 vs 늙크크' 감각을 이어, 결과를 확인한 뒤 곧바로 주간 그래프와 가까운 매장으로 이동합니다.</p>
+      </div>
+
+      <div class="game-card">
+        <div class="kpi-label">
+          <span id="gamePromptCat">카테고리</span>
+          <span class="num" id="gameWeekLabel">출처: GenRank.com</span>
+        </div>
+        <div style="font-size:17px;font-weight:900;letter-spacing:-0.02em;" id="gameQuestion">
+          두 브랜드 중 이번 주 추천 점수 상승 폭이 더 큰 쪽은?
+        </div>
+        <div class="vs-grid" id="vsGrid"></div>
+        <div id="gameResult"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: RANKING -->
+    <section id="view-ranking" class="view" aria-label="실시간 TOP 100 랭킹">
+      <div class="hero">
+        <div class="eyebrow-row">
+          <span class="tag blue">실제 로그인 유저 TOP 100</span>
+          <span class="tag">출처: GenRank.com</span>
+        </div>
+        <h1>최고 연승 <span class="accent">리더보드</span></h1>
+        <p class="hero-sub">Google 로그인 후 예측 게임을 플레이한 실제 사용자들의 최고 연승 기록만 반영됩니다.</p>
+      </div>
+
+      <div class="bento">
+        <div class="bento-card span-2" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
           <div>
-            <h3 class="text-lg font-black text-white flex items-center gap-1.5">
-              <span>🏆</span>
-              <span>TOP 100 랭킹</span>
-            </h3>
-            <p id="rankingSubtitle" class="text-[11px] text-zinc-400 mt-0.5">실제 로그인 사용자 기록 · 1위~100위 (로컬 저장)</p>
+            <div class="card-title" id="lbStatusTitle">Supabase 실시간 랭킹</div>
+            <div class="card-desc" id="lbStatusSub">서울 리전(ap-northeast-2) 실시간 집계</div>
           </div>
-          <button type="button" data-close-modal="rankingModal" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-zinc-300 font-bold text-sm shrink-0">✕</button>
-        </div>
-
-        <!-- 랭킹 리스트 -->
-        <div id="rankingListContainer" class="flex-1 overflow-y-auto no-scrollbar space-y-2 pr-0.5 min-h-[180px]"></div>
-
-        <!-- 하단 내 순위 요약 -->
-        <div class="mt-3 pt-3 border-t border-white/10 shrink-0 flex items-center justify-between gap-2">
-          <div id="rankingMySummary" class="text-xs font-bold text-zinc-300">
-            로그인하면 내 순위가 기록됩니다
-          </div>
-          <button
-            id="rankingLoginActionBtn"
-            type="button"
-            class="px-3 py-1.5 rounded-xl bg-limeNeon text-ink text-xs font-black shrink-0"
-          >
-            로그인
-          </button>
+          <button class="pill-btn" type="button" onclick="fetchLeaderboard()">새로고침</button>
         </div>
       </div>
-    </div>
 
-    <!-- ========================================== -->
-    <!-- 모달 3: 내 프로필 / 로그아웃 모달           -->
-    <!-- ========================================== -->
-    <div id="profileModal" class="modal-overlay fixed inset-0 z-50 bg-black/75 backdrop-blur-sm items-center justify-center p-4">
-      <div class="modal-in w-full max-w-[340px] rounded-3xl bg-[#16161F] border border-white/15 p-5 shadow-2xl">
-        <div class="flex items-start justify-between mb-4">
-          <h3 class="text-base font-black text-white">내 계정</h3>
-          <button type="button" data-close-modal="profileModal" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-zinc-300 font-bold text-sm">✕</button>
-        </div>
+      <div class="brand-list" id="leaderboardList"></div>
+    </section>
 
-        <div class="flex flex-col items-center text-center mb-4">
-          <div id="profileModalAvatar" class="w-16 h-16 rounded-full bg-violetNeon text-white font-black text-2xl flex items-center justify-center overflow-hidden border-2 border-limeNeon/70 mb-2.5">
-            U
-          </div>
-          <div id="profileModalName" class="text-lg font-black text-white">사용자</div>
-          <div id="profileModalEmail" class="text-xs text-zinc-400">user@gmail.com</div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5 mb-4">
-          <div class="p-3 rounded-2xl bg-black/40 border border-white/10 text-center">
-            <div class="text-[10px] font-bold text-zinc-400 mb-0.5">내 랭킹</div>
-            <div id="profileModalRank" class="text-xl font-black text-limeNeon tabular-nums">-</div>
-          </div>
-          <div class="p-3 rounded-2xl bg-black/40 border border-white/10 text-center">
-            <div class="text-[10px] font-bold text-zinc-400 mb-0.5">최고 기록</div>
-            <div id="profileModalBest" class="text-xl font-black text-white tabular-nums">0연승</div>
-          </div>
-        </div>
-
-        <div class="space-y-2">
-          <button
-            id="profileOpenRankBtn"
-            type="button"
-            class="w-full py-2.5 rounded-xl bg-violetNeon/25 hover:bg-violetNeon/35 border border-violetNeon/50 text-violet-100 text-xs font-extrabold transition"
-          >
-            🏆 전체 랭킹 보기
-          </button>
-          <button
-            id="logoutBtn"
-            type="button"
-            class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-rose-500/20 border border-white/10 hover:border-rose-500/40 text-zinc-300 hover:text-rose-200 text-xs font-bold transition"
-          >
-            로그아웃
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- 플로팅 밈 토스트 -->
-    <div
-      id="memeToast"
-      class="pointer-events-none fixed left-1/2 bottom-20 z-50 hidden px-5 py-2.5 rounded-full font-black text-sm shadow-2xl whitespace-nowrap"
-    >
-      장원영이네! (+1 연승)
-    </div>
-
-    <!-- 알림 / 클립보드 복사 토스트 -->
-    <div
-      id="copyToast"
-      class="pointer-events-none fixed left-1/2 top-16 z-50 hidden px-4 py-2 rounded-full bg-white text-ink font-extrabold text-xs shadow-xl whitespace-nowrap"
-    >
-      ✅ 결과 텍스트가 복사됐어요!
-    </div>
+    <footer class="footer">
+      <div>출처: <a href="https://www.genrank.com/" target="_blank" rel="noopener noreferrer">GenRank.com</a> · <a href="https://github.com/slrj2011/youngk-test" target="_blank" rel="noopener noreferrer">GitHub 저장소</a></div>
+      <div>주간 측정 기준 · 비밀 키 미포함</div>
+    </footer>
   </main>
 
+  <nav class="bottom-nav" aria-label="주요 메뉴">
+    <div class="bottom-nav-inner">
+      <button class="nav-item active" type="button" data-tab="trends" onclick="switchTab('trends')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+        <span>트렌드</span>
+      </button>
+      <button class="nav-item" type="button" data-tab="bot" onclick="switchTab('bot')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>브리핑 봇</span>
+      </button>
+      <button class="nav-item" type="button" data-tab="game" onclick="switchTab('game')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <span>예측 게임</span>
+      </button>
+      <button class="nav-item" type="button" data-tab="ranking" onclick="switchTab('ranking')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        <span>TOP 100</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Auth Modal -->
+  <div class="modal-backdrop" id="authModal" onclick="if(event.target===this) closeAuthModal();">
+    <div class="modal-box">
+      <div class="modal-title" id="authModalTitle">Google 계정으로 로그인</div>
+      <div class="modal-sub" id="authModalSub">로그인하면 예측 게임 최고 연승 기록이 실시간 TOP 100에 저장됩니다.</div>
+      <div id="g_id_signin_slot"></div>
+      <div id="loggedInControls" style="display:none;flex-direction:column;gap:8px;margin-top:8px;">
+        <div class="tag" id="loggedInInfo" style="justify-content:center;padding:8px;"></div>
+        <button class="act-btn" style="justify-content:center;" type="button" onclick="logoutUser()">로그아웃</button>
+      </div>
+      <button class="act-btn" style="width:100%;justify-content:center;margin-top:10px;" type="button" onclick="closeAuthModal()">닫기</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="alert"></div>
+
   <script>
-    /**
-     * =========================================================================
-     * 1. GenRank.com API & Google OAuth 설정
-     * =========================================================================
-     * - 실제 배포 시 GOOGLE_CLIENT_ID에 Google Cloud Console OAuth 2.0 클라이언트 ID를 넣으면
-     *   실제 Google 로그인 버튼이 자동으로 활성화됩니다.
-     * - ⚠️ GenRank API 키는 실제 배포·제출 시 서버/환경변수로 분리하는 것을 권장합니다.
-     */
-    const GENRANK_API_KEY = "grk_8c6322dbb9c289ed6da9de466d2370c8c7981882798988084af71ac7a6478cd5";
-    const GENRANK_API_URL = ""; // GenRank API 문서의 실제 엔드포인트 URL을 여기에 입력하세요.
+    // ====== PUBLIC CLIENT CONFIGURATION (NO SECRET KEYS) ======
+    const GENRANK_PROXY_ENDPOINT = "/api/genrank"; // Netlify Function using process.env.GENRANK_API_KEY
     const GOOGLE_CLIENT_ID = "1018353969379-mahrph8ifu0c87bj2bb9o67md51i4sr0.apps.googleusercontent.com";
-    const SUPABASE_PROJECT_URL = "https://dnlmlrpvaxfgftkpsdiz.supabase.co";
-    const LEADERBOARD_API_URL = `${SUPABASE_PROJECT_URL}/rest/v1/leaderboard`;
-    // 공개용 Publishable Key만 사용 (Secret Key는 절대 프론트엔드에 넣지 마세요)
+    const SUPABASE_URL = "https://dnlmlrpvaxfgftkpsdiz.supabase.co";
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_W2-euSCVw2DWf2iCIg1Y5g_6PWxIGJB";
-    const MAX_RANK_COUNT = 100;
+    const LEADERBOARD_API_URL = `${SUPABASE_URL}/rest/v1/leaderboard`;
+    const CACHE_KEY = "genrank_pulse_cache_v3";
+    const AUTH_STORAGE_KEY = "genrank_pulse_user_v3";
+    const BEST_KEY = "genrank_pulse_best_v3";
 
-    /**
-     * 16개 국내 대표 브랜드 기본 데이터 (58.2 ~ 94.6점)
-     */
-    const FALLBACK_BRANDS = [
-      // 커피/카페 (3)
-      { name: "스타벅스", category: "커피/카페", score: 94.6 },
-      { name: "메가MGC커피", category: "커피/카페", score: 85.4 },
-      { name: "이디야커피", category: "커피/카페", score: 71.8 },
+    const CHART_COLORS = ["#2563EB", "#0F7B4F", "#C92A2A", "#111113", "#8A6D1F"];
+    const WEEKS = ["6주 전", "5주 전", "4주 전", "3주 전", "지난주", "이번 주"];
 
-      // 배달/외식 (3)
-      { name: "배달의민족", category: "배달/외식", score: 93.2 },
-      { name: "쿠팡이츠", category: "배달/외식", score: 87.5 },
-      { name: "요기요", category: "배달/외식", score: 66.4 },
-
-      // 편의점 (2)
-      { name: "CU", category: "편의점", score: 91.1 },
-      { name: "GS25", category: "편의점", score: 88.9 },
-
-      // 스포츠 (2)
-      { name: "나이키", category: "스포츠", score: 92.7 },
-      { name: "아디다스", category: "스포츠", score: 84.3 },
-
-      // 테크/IT (2)
-      { name: "애플 아이폰", category: "테크/IT", score: 94.1 },
-      { name: "삼성 갤럭시", category: "테크/IT", score: 89.6 },
-
-      // 뷰티 (2)
-      { name: "올리브영", category: "뷰티", score: 93.8 },
-      { name: "이니스프리", category: "뷰티", score: 64.9 },
-
-      // 패션 (2)
-      { name: "무신사", category: "패션", score: 86.2 },
-      { name: "유니클로", category: "패션", score: 58.2 },
+    const CATEGORIES = [
+      { id: "coffee", label: "커피", queryName: "카페" },
+      { id: "delivery", label: "배달", queryName: "배달앱" },
+      { id: "convenience", label: "편의점", queryName: "편의점" },
+      { id: "sports", label: "스포츠", queryName: "스포츠 매장" },
+      { id: "tech", label: "테크", queryName: "전자제품 매장" },
+      { id: "beauty", label: "뷰티", queryName: "뷰티 매장" },
+      { id: "fashion", label: "패션", queryName: "패션 매장" }
     ];
 
-    async function fetchGenRankBrands() {
-      if (!GENRANK_API_URL || !GENRANK_API_URL.trim()) {
-        return { source: "demo", items: FALLBACK_BRANDS };
-      }
+    // Structured demo series used ONLY when live proxy is unreachable or unconfigured.
+    // Always labeled clearly as "예시 추이 · API 연동 시 자동 갱신" in the UI.
+    const SAMPLE_DATA = {
+      coffee: [
+        { id: "starbucks", name: "스타벅스", score: 88, history: [89, 90, 88, 87, 86, 88], url: "https://www.starbucks.co.kr/", mapQuery: "스타벅스", reason: "매장 접근성과 공간 언급에서 전 AI 상위 유지" },
+        { id: "mega", name: "메가MGC커피", score: 81, history: [71, 73, 75, 76, 77, 81], url: "https://www.mega-mgccoffee.com/", mapQuery: "메가MGC커피", reason: "가성비·대용량 키워드에서 가파른 상승세" },
+        { id: "compose", name: "컴포즈커피", score: 72, history: [69, 70, 72, 71, 70, 72], url: "https://composecoffee.com/", mapQuery: "컴포즈커피", reason: "저가 테이크아웃 비교 질문에서 꾸준한 언급" },
+        { id: "twosome", name: "투썸플레이스", score: 63, history: [68, 67, 66, 65, 65, 63], url: "https://www.twosome.co.kr/", mapQuery: "투썸플레이스", reason: "디저트 중심 강점은 유지되나 일반 커피 추천 비중 소폭 하락" }
+      ],
+      delivery: [
+        { id: "baemin", name: "배달의민족", score: 91, history: [93, 92, 92, 91, 90, 91], url: "https://www.baemin.com/", mapQuery: "배달의민족", reason: "국내 배달 질문에서 가장 먼저 호출되는 기본 선택지" },
+        { id: "coupangeats", name: "쿠팡이츠", score: 84, history: [70, 74, 76, 78, 80, 84], url: "https://www.coupangeats.com/", mapQuery: "쿠팡이츠", reason: "무료배달·속도 관련 질문에서 상승 폭 확대" },
+        { id: "yogiyo", name: "요기요", score: 54, history: [62, 60, 58, 57, 56, 54], url: "https://www.yogiyo.co.kr/", mapQuery: "요기요", reason: "할인 쿠폰 키워드 외 상위 1위 노출 비중 감소" }
+      ],
+      convenience: [
+        { id: "cu", name: "CU", score: 86, history: [81, 82, 83, 84, 84, 86], url: "https://cu.bgfretail.com/", mapQuery: "CU 편의점", reason: "자체 기획 디저트·간편식 화제성으로 강세" },
+        { id: "gs25", name: "GS25", score: 84, history: [84, 83, 83, 82, 83, 84], url: "https://gs25.gsretail.com/", mapQuery: "GS25 편의점", reason: "협업 상품·택배 편의성 질문에서 안정권" },
+        { id: "seveneleven", name: "세븐일레븐", score: 58, history: [61, 61, 60, 59, 59, 58], url: "https://www.7-eleven.co.kr/", mapQuery: "세븐일레븐", reason: "점포 수·신상품 언급량에서 소폭 약세" },
+        { id: "emart24", name: "이마트24", score: 52, history: [49, 50, 50, 51, 51, 52], url: "https://www.emart24.co.kr/", mapQuery: "이마트24", reason: "주류·특화 상품 추천에서 점진적 상승" }
+      ],
+      sports: [
+        { id: "nike", name: "나이키", score: 89, history: [92, 91, 90, 89, 89, 89], url: "https://www.nike.com/kr/", mapQuery: "나이키 매장", reason: "전체 스포츠 브랜드 중 여전히 가장 높은 추천 비중" },
+        { id: "asics", name: "아식스", score: 78, history: [64, 67, 70, 72, 74, 78], url: "https://www.asics.com/kr/ko-kr/", mapQuery: "아식스 매장", reason: "러닝화·발 편한 운동화 질문에서 급상승" },
+        { id: "adidas", name: "아디다스", score: 77, history: [76, 76, 75, 76, 76, 77], url: "https://www.adidas.co.kr/", mapQuery: "아디다스 매장", reason: "일상화·클래식 라인 언급으로 소폭 상승" },
+        { id: "newbalance", name: "뉴발란스", score: 82, history: [79, 80, 81, 80, 81, 82], url: "https://www.nbkorea.com/", mapQuery: "뉴발란스 매장", reason: "데일리 스니커즈·착화감 추천에서 탄탄한 흐름" }
+      ],
+      tech: [
+        { id: "samsung", name: "삼성전자", score: 88, history: [85, 86, 86, 87, 87, 88], url: "https://www.samsung.com/sec/", mapQuery: "삼성스토어", reason: "국내 가전·A/S·결합 혜택 질문에서 강세" },
+        { id: "apple", name: "애플", score: 86, history: [87, 86, 86, 85, 85, 86], url: "https://www.apple.com/kr/", mapQuery: "애플 스토어", reason: "태블릿·노트북·생태계 추천에서 최상위 유지" },
+        { id: "lg", name: "LG전자", score: 74, history: [73, 73, 74, 73, 73, 74], url: "https://www.lge.co.kr/", mapQuery: "LG전자 베스트샵", reason: "대형 생활가전 신뢰도 중심의 꾸준한 추천" }
+      ],
+      beauty: [
+        { id: "oliveyoung", name: "올리브영", score: 94, history: [91, 92, 92, 93, 93, 94], url: "https://www.oliveyoung.co.kr/", mapQuery: "올리브영", reason: "스킨케어·화장품 구매처 질문에서 압도적 언급" },
+        { id: "daiso", name: "다이소 뷰티", score: 79, history: [61, 66, 70, 73, 75, 79], url: "https://www.daisomall.co.kr/", mapQuery: "다이소", reason: "저가 화장품·입문용 추천에서 가장 큰 상승세" },
+        { id: "musinsabeauty", name: "무신사 뷰티", score: 62, history: [56, 57, 58, 60, 60, 62], url: "https://www.musinsa.com/", mapQuery: "무신사 스탠다드", reason: "남성·스트릿 타깃 뷰티 질문에서 상승 중" }
+      ],
+      fashion: [
+        { id: "musinsa", name: "무신사", score: 87, history: [85, 85, 86, 86, 86, 87], url: "https://www.musinsa.com/", mapQuery: "무신사 스토어", reason: "캐주얼·스트릿 코디 추천에서 기본 선택지" },
+        { id: "uniqlo", name: "유니클로", score: 82, history: [79, 80, 80, 81, 81, 82], url: "https://www.uniqlo.com/kr/ko/", mapQuery: "유니클로 매장", reason: "기본템·계절 기능성 의류 질문에서 안정적 상승" },
+        { id: "zara", name: "자라", score: 67, history: [72, 71, 70, 69, 68, 67], url: "https://www.zara.com/kr/", mapQuery: "자라 매장", reason: "출근룩·트렌드 룩 외 추천 비중 소폭 감소" }
+      ]
+    };
 
+    // ====== APP STATE ======
+    const state = {
+      tab: "trends",
+      category: "coffee",
+      selectedBrandId: null,
+      weekLabel: "2026-W52 (예시)",
+      isLiveData: false,
+      data: JSON.parse(JSON.stringify(SAMPLE_DATA)),
+      userCoords: null,
+      user: null,
+      streak: 0,
+      bestStreak: 0,
+      gamePair: null,
+      gameAnswered: false,
+      leaderboard: []
+    };
+
+    // ====== SAFE STORAGE ======
+    function readLS(key, fallback) {
       try {
-        const res = await fetch(GENRANK_API_URL.trim(), {
-          method: "GET",
-          headers: {
-            "Authorization": `Bearer ${GENRANK_API_KEY}`,
-            "Accept": "application/json",
-          },
-        });
-
-        if (!res.ok) throw new Error(`API HTTP Error: ${res.status}`);
-        const data = await res.json();
-        const rawList = Array.isArray(data) ? data : (data.items || data.data || []);
-
-        const mapped = rawList
-          .map((item) => ({
-            name: String(item.brandName ?? item.name ?? "").trim(),
-            category: String(item.category ?? "기타").trim(),
-            score: Number(item.genRankScore ?? item.genrankScore ?? item.score ?? 0),
-          }))
-          .filter((item) => item.name && Number.isFinite(item.score) && item.score > 0);
-
-        if (mapped.length < 2) throw new Error("유효한 브랜드 데이터가 2개 미만입니다.");
-        return { source: "live", items: mapped };
-      } catch (err) {
-        console.warn("GenRank API 호출 실패, FALLBACK_BRANDS를 사용합니다:", err);
-        return { source: "demo", items: FALLBACK_BRANDS };
-      }
-    }
-
-    /**
-     * =========================================================================
-     * 2. 사용자 인증 & 로컬 랭킹 관리 (localStorage safe wrapper)
-     * =========================================================================
-     */
-    const STORAGE_USER_KEY = "genrank_quiz_user_v1";
-    const STORAGE_BOARD_KEY = "genrank_quiz_leaderboard_v1";
-
-    // 샘플 유저 없이 실제 로그인한 사용자의 기록만 집계 (1위~100위)
-    const DEFAULT_LEADERBOARD = [];
-
-    const AVATAR_COLORS = [
-      "bg-violetNeon",
-      "bg-emerald-500",
-      "bg-sky-500",
-      "bg-amber-500",
-      "bg-rose-500",
-      "bg-indigo-500",
-    ];
-
-    function safeStorageGet(key) {
-      try {
-        return window.localStorage.getItem(key);
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
       } catch (e) {
-        return null;
+        return fallback;
       }
     }
-
-    function safeStorageSet(key, value) {
+    function writeLS(key, val) {
       try {
-        window.localStorage.setItem(key, value);
-      } catch (e) {
-        // sandboxed fallback: ignore
-      }
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {}
     }
 
-    function safeStorageRemove(key) {
-      try {
-        window.localStorage.removeItem(key);
-      } catch (e) {
-        // ignore
-      }
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
     }
 
-    function getAvatarColor(name) {
-      let hash = 0;
-      const str = String(name || "U");
-      for (let i = 0; i < str.length; i++) {
-        hash = str.charCodeAt(i) + ((hash << 5) - hash);
-      }
-      return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
+    function setBanner(type, msg, showRetry = true) {
+      const b = document.getElementById("apiBanner");
+      b.className = "status-banner" + (type ? " " + type : "");
+      document.getElementById("apiBannerMsg").textContent = msg;
+      document.getElementById("apiRetryBtn").style.display = showRetry ? "inline-flex" : "none";
     }
 
-    function escapeHtml(text) {
-      return String(text ?? "")
+    function getDelta(item) {
+      const h = item.history || [];
+      if (h.length < 2) return 0;
+      return h[h.length - 1] - h[h.length - 2];
+    }
+
+    function getCatLabel(catId) {
+      const found = CATEGORIES.find(c => c.id === catId);
+      return found ? found.label : catId;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+        .replace(/"/g, "&quot;");
     }
 
-    function decodeJwtPayload(token) {
-      const parts = token.split(".");
-      if (parts.length < 2) return null;
-      const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
-      const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
-      const jsonStr = decodeURIComponent(
-        atob(padded)
-          .split("")
-          .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
-          .join("")
+    // ====== URL ROUTING & SEO TITLE ======
+    function syncUrl() {
+      try {
+        const params = new URLSearchParams();
+        params.set("tab", state.tab);
+        if (state.tab === "trends") {
+          params.set("category", state.category);
+          if (state.selectedBrandId) params.set("brand", state.selectedBrandId);
+        }
+        const qs = "?" + params.toString();
+        history.replaceState(null, "", qs);
+      } catch (e) {}
+
+      const list = state.data[state.category] || [];
+      const brand = list.find(b => b.id === state.selectedBrandId);
+      if (state.tab === "bot") {
+        document.title = "브리핑 봇 | 영크크 펄스 | 출처: GenRank.com";
+      } else if (state.tab === "game") {
+        document.title = "상승세 예측 게임 | 영크크 펄스 | 출처: GenRank.com";
+      } else if (state.tab === "ranking") {
+        document.title = "TOP 100 랭킹 | 영크크 펄스 | 출처: GenRank.com";
+      } else if (brand) {
+        document.title = `${brand.name} 순위 변화 (${getCatLabel(state.category)}) | 영크크 펄스 | 출처: GenRank.com`;
+      } else {
+        document.title = `${getCatLabel(state.category)} AI 추천 순위 변화 | 영크크 펄스 | 출처: GenRank.com`;
+      }
+    }
+
+    function readInitialUrl() {
+      try {
+        const p = new URLSearchParams(location.search);
+        const tab = p.get("tab");
+        const cat = p.get("category");
+        const brand = p.get("brand");
+        if (["trends", "bot", "game", "ranking"].includes(tab)) state.tab = tab;
+        if (CATEGORIES.some(c => c.id === cat)) state.category = cat;
+        if (brand) state.selectedBrandId = brand;
+      } catch (e) {}
+    }
+
+    // ====== GEOLOCATION & MAP LINKS ======
+    function getNaverMapUrl(query) {
+      return `https://map.naver.com/p/search/${encodeURIComponent(query)}`;
+    }
+
+    function getGoogleMapUrl(query) {
+      if (state.userCoords) {
+        return `https://www.google.com/maps/search/${encodeURIComponent(query)}/@${state.userCoords.lat},${state.userCoords.lng},15z`;
+      }
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+    }
+
+    function requestLocation() {
+      if (!navigator.geolocation) {
+        showToast("이 브라우저는 위치 기능을 지원하지 않습니다.");
+        return;
+      }
+      document.getElementById("gpsLabel").textContent = "확인 중...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          state.userCoords = {
+            lat: pos.coords.latitude.toFixed(5),
+            lng: pos.coords.longitude.toFixed(5)
+          };
+          document.getElementById("gpsLabel").textContent = "위치 켜짐";
+          showToast("현재 위치 기준으로 가까운 매장을 연결합니다.");
+          renderTrends();
+        },
+        () => {
+          document.getElementById("gpsLabel").textContent = "내 위치";
+          showToast("위치 권한이 없어 지역 검색으로 연결합니다.");
+        },
+        { enableHighAccuracy: false, timeout: 6000 }
       );
-      return JSON.parse(jsonStr);
     }
 
-    let currentUser = null;
-    let leaderboard = [];
-    let pendingGuestScore = null; // 게스트 플레이 직후 로그인 시 기록 저장용
-
-    function loadAuthAndBoard() {
-      const savedUserRaw = safeStorageGet(STORAGE_USER_KEY);
-      if (savedUserRaw) {
-        try {
-          const parsed = JSON.parse(savedUserRaw);
-          if (parsed && parsed.id && parsed.name) {
-            currentUser = parsed;
-          }
-        } catch (e) {
-          currentUser = null;
-        }
-      }
-
-      const savedBoardRaw = safeStorageGet(STORAGE_BOARD_KEY);
-      if (savedBoardRaw) {
-        try {
-          const parsed = JSON.parse(savedBoardRaw);
-          if (Array.isArray(parsed)) {
-            leaderboard = parsed.filter((e) => e && !e.isSeed && e.id && e.name);
-            saveLeaderboard();
-          }
-        } catch (e) {
-          leaderboard = [...DEFAULT_LEADERBOARD];
-        }
-      } else {
-        leaderboard = [...DEFAULT_LEADERBOARD];
-      }
-    }
-
-    function saveLeaderboard() {
-      safeStorageSet(STORAGE_BOARD_KEY, JSON.stringify(leaderboard));
-    }
-
-    async function syncRemoteLeaderboard() {
-      if (!LEADERBOARD_API_URL || !LEADERBOARD_API_URL.trim()) return;
+    // ====== SAFE GENRANK API v2 FETCH (VIA NETLIFY FUNCTION) ======
+    async function fetchWithTimeout(url, ms = 5500) {
+      const controller = new AbortController();
+      const slowTimer = setTimeout(() => {
+        setBanner("warn", "GenRank.com API 응답이 느립니다. 잠시만 기다려 주세요...", false);
+      }, 2200);
+      const timer = setTimeout(() => controller.abort(), ms);
       try {
-        const url = `${LEADERBOARD_API_URL.trim()}?select=*&order=best_streak.desc,updated_at.asc&limit=${MAX_RANK_COUNT}`;
-        const res = await fetch(url, {
-          method: "GET",
-          headers: {
-            "Accept": "application/json",
-            "apikey": SUPABASE_PUBLISHABLE_KEY,
-          },
-        });
-        if (!res.ok) throw new Error(`Leaderboard HTTP ${res.status}`);
-        const data = await res.json();
-        const rows = Array.isArray(data) ? data : (data.items || data.data || []);
-        const cleaned = rows
-          .filter((e) => e && !e.isSeed && e.id && e.name)
-          .map((e) => ({
-            id: String(e.id),
-            name: String(e.name).trim(),
-            email: String(e.email || "").trim(),
-            picture: String(e.picture || "").trim(),
-            bestStreak: Number(e.best_streak ?? e.bestStreak ?? 0),
-            updatedAt: Number(e.updated_at ?? e.updatedAt ?? Date.now()),
-            isSeed: false,
-          }))
-          .filter((e) => e.name && Number.isFinite(e.bestStreak));
-        leaderboard = cleaned;
-        saveLeaderboard();
-        const sub = document.getElementById("rankingSubtitle");
-        if (sub) sub.textContent = "실제 로그인 사용자 기록 · 1위~100위 (Supabase 실시간)";
-        renderAuthAndRankUI();
-        if (document.getElementById("rankingModal")?.classList.contains("active")) {
-          renderRankingModal();
-        }
-        if (els.resultScreen.classList.contains("active")) {
-          renderTop3OnResult();
-        }
+        const res = await fetch(url, { signal: controller.signal, headers: { Accept: "application/json" } });
+        clearTimeout(slowTimer);
+        clearTimeout(timer);
+        return res;
       } catch (err) {
-        console.warn("Supabase 랭킹 불러오기 실패(로컬 유지):", err);
+        clearTimeout(slowTimer);
+        clearTimeout(timer);
+        throw err;
       }
     }
 
-    async function pushScoreToRemote(entry) {
-      if (!LEADERBOARD_API_URL || !LEADERBOARD_API_URL.trim() || !entry) return;
+    async function loadGenRankData(forceRefresh = false) {
+      const cached = readLS(CACHE_KEY, null);
+      if (cached && !forceRefresh && cached.weekLabel && cached.data) {
+        state.weekLabel = cached.weekLabel;
+        state.isLiveData = Boolean(cached.isLiveData);
+        state.data = cached.data;
+        renderAll();
+      }
+
       try {
-        const res = await fetch(`${LEADERBOARD_API_URL.trim()}?on_conflict=id`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "apikey": SUPABASE_PUBLISHABLE_KEY,
-            "Prefer": "resolution=merge-duplicates,return=representation",
-          },
-          body: JSON.stringify({
-            id: entry.id,
-            name: entry.name,
-            email: entry.email || "",
-            picture: entry.picture || "",
-            best_streak: entry.bestStreak,
-            updated_at: entry.updatedAt,
-          }),
+        const runsRes = await fetchWithTimeout(`${GENRANK_PROXY_ENDPOINT}?action=runs`);
+        if (!runsRes.ok) {
+          throw new Error(runsRes.status === 503 ? "KEY_MISSING" : `HTTP_${runsRes.status}`);
+        }
+        const runsJson = await runsRes.json();
+        const latestRun = Array.isArray(runsJson) ? runsJson[0] : (runsJson.runs && runsJson.runs[0]) || runsJson.latest || runsJson;
+        const remoteWeek = (latestRun && (latestRun.week || latestRun.label || latestRun.run_id || latestRun.date || latestRun.id)) || "";
+
+        if (!remoteWeek) {
+          setBanner("warn", "측정 주 응답이 비어 있어 저장된 예시 추이를 표시합니다.");
+          return;
+        }
+
+        // Only refetch category rankings if week changed or force refresh requested
+        if (!forceRefresh && cached && cached.isLiveData && cached.weekLabel === String(remoteWeek)) {
+          setBanner("ok", `측정 주 ${remoteWeek} 캐시 데이터를 사용 중입니다.`, true);
+          return;
+        }
+
+        const catRes = await fetchWithTimeout(`${GENRANK_PROXY_ENDPOINT}?action=rankings&category=${encodeURIComponent(state.category)}&language=ko`);
+        if (!catRes.ok) throw new Error(`RANK_${catRes.status}`);
+        const rankJson = await catRes.json();
+        const rows = rankJson.rankings || rankJson.items || rankJson.brands || (Array.isArray(rankJson) ? rankJson : []);
+
+        if (!rows.length) {
+          setBanner("warn", `${getCatLabel(state.category)} 실시간 결과가 비어 있어 예시 추이를 함께 표시합니다.`);
+          return;
+        }
+
+        // Merge live scores cleanly with previous history window
+        const prevList = state.data[state.category] || [];
+        const merged = rows.slice(0, 6).map((r, idx) => {
+          const bName = r.brand || r.name || r.label || `브랜드 ${idx + 1}`;
+          const score = Math.round(Number(r.score ?? r.index ?? r.value ?? (90 - idx * 8)));
+          const prev = prevList.find(p => p.name === bName || p.id === (r.slug || r.id));
+          const history = prev ? [...prev.history.slice(-5), score] : [Math.max(20, score - 3), Math.max(20, score - 2), Math.max(20, score - 1), Math.max(20, score - 1), Math.max(20, score), score];
+          return {
+            id: (r.slug || r.id || bName).toLowerCase().replace(/[^a-z0-9가-힣_-]/gi, ""),
+            name: bName,
+            score,
+            history,
+            url: r.url || (prev && prev.url) || `https://www.genrank.com/`,
+            mapQuery: (prev && prev.mapQuery) || bName,
+            reason: r.reason || (prev && prev.reason) || `측정 주 ${remoteWeek} 기준 AI 추천 점수 반영`
+          };
         });
-        if (!res.ok) throw new Error(`Save HTTP ${res.status}`);
-        await syncRemoteLeaderboard();
+
+        state.data[state.category] = merged;
+        state.weekLabel = String(remoteWeek);
+        state.isLiveData = true;
+        writeLS(CACHE_KEY, { weekLabel: state.weekLabel, isLiveData: true, data: state.data, savedAt: Date.now() });
+        setBanner("ok", `GenRank.com API v2 실시간 연동 완료 (${state.weekLabel})`, true);
+        renderAll();
       } catch (err) {
-        console.warn("Supabase 랭킹 저장 실패:", err);
+        state.isLiveData = false;
+        const msg = err && err.message === "KEY_MISSING"
+          ? "Netlify 환경 변수(GENRANK_API_KEY) 설정 전이라 예시 추이를 보여줍니다."
+          : "실시간 API 응답이 없거나 지연되어 예시 추이를 표시합니다. 연결 후 '다시 시도'를 눌러주세요.";
+        setBanner("warn", msg, true);
+        renderAll();
       }
     }
 
-    function getSortedLeaderboard() {
-      return [...leaderboard].sort((a, b) => {
-        if (b.bestStreak !== a.bestStreak) return b.bestStreak - a.bestStreak;
-        if (a.updatedAt !== b.updatedAt) return a.updatedAt - b.updatedAt;
-        return a.name.localeCompare(b.name, "ko");
+    // ====== SVG CHARTS ======
+    function buildMainChartSvg(brands) {
+      if (!brands.length) {
+        return `<div style="padding:26px 0;text-align:center;color:var(--ink-muted);font-size:13px;">표시할 브랜드 데이터가 없습니다.</div>`;
+      }
+      const W = 640, H = 228;
+      const padL = 34, padR = 16, padT = 18, padB = 30;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const allVals = brands.flatMap(b => b.history);
+      const minV = Math.max(0, Math.floor((Math.min(...allVals) - 5) / 5) * 5);
+      const maxV = Math.min(100, Math.ceil((Math.max(...allVals) + 5) / 5) * 5);
+      const span = Math.max(10, maxV - minV);
+
+      const xAt = (i) => padL + (plotW * i) / (WEEKS.length - 1);
+      const yAt = (v) => padT + plotH - ((v - minV) / span) * plotH;
+
+      let grid = "";
+      for (let t = 0; t <= 4; t++) {
+        const val = Math.round(minV + (span * t) / 4);
+        const y = yAt(val).toFixed(1);
+        grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#E6E4DC" stroke-width="1" />`;
+        grid += `<text x="${padL - 8}" y="${Number(y) + 4}" text-anchor="end" font-size="11" fill="#828078" font-weight="600">${val}</text>`;
+      }
+
+      let xLabels = "";
+      WEEKS.forEach((lbl, i) => {
+        xLabels += `<text x="${xAt(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#6E6C64" font-weight="600">${lbl}</text>`;
       });
+
+      let lines = "";
+      brands.forEach((b, idx) => {
+        const color = CHART_COLORS[idx % CHART_COLORS.length];
+        const isDim = state.selectedBrandId && state.selectedBrandId !== b.id;
+        const opacity = isDim ? "0.22" : "1";
+        const sw = state.selectedBrandId === b.id ? "3.4" : "2.4";
+        const pts = b.history.map((v, i) => `${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).join(" ");
+        lines += `<polyline fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" opacity="${opacity}" points="${pts}" />`;
+        b.history.forEach((v, i) => {
+          const r = (i === b.history.length - 1 && !isDim) ? "4.6" : "2.8";
+          lines += `<circle cx="${xAt(i).toFixed(1)}" cy="${yAt(v).toFixed(1)}" r="${r}" fill="${color}" opacity="${opacity}" />`;
+        });
+      });
+
+      return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="주간 브랜드 추천 점수 변화 그래프">${grid}${xLabels}${lines}</svg>`;
     }
 
-    function getUserEntry(user) {
-      if (!user) return null;
-      return leaderboard.find((e) => e.id === user.id) || null;
+    function buildSparkline(history, delta) {
+      const W = 120, H = 30, pad = 3;
+      const minV = Math.min(...history), maxV = Math.max(...history);
+      const span = Math.max(2, maxV - minV);
+      const pts = history.map((v, i) => {
+        const x = pad + ((W - pad * 2) * i) / Math.max(1, history.length - 1);
+        const y = pad + (H - pad * 2) - ((v - minV) / span) * (H - pad * 2);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(" ");
+      const color = delta > 0 ? "#0F7B4F" : delta < 0 ? "#C92A2A" : "#6E6C64";
+      return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${pts}" /></svg>`;
     }
 
-    function getUserRankInfo(user) {
-      if (!user) return null;
-      const sorted = getSortedLeaderboard();
-      const idx = sorted.findIndex((e) => e.id === user.id);
-      if (idx === -1) return { rank: null, bestStreak: 0, total: sorted.length };
-      return { rank: idx + 1, bestStreak: sorted[idx].bestStreak, total: sorted.length };
+    // ====== RENDER TRENDS ======
+    function renderCategoryChips() {
+      const wrap = document.getElementById("categoryChips");
+      wrap.innerHTML = CATEGORIES.map(c =>
+        `<button class="cat-chip ${c.id === state.category ? "active" : ""}" type="button" role="tab" aria-selected="${c.id === state.category}" onclick="selectCategory('${c.id}')">${c.label}</button>`
+      ).join("");
     }
 
-    function upsertScoreForUser(user, streak) {
-      if (!user || !Number.isFinite(streak) || streak < 0) return { isNewRecord: false, entry: null };
-      const existing = leaderboard.find((e) => e.id === user.id);
-      const now = Date.now();
-      let isNewRecord = false;
+    function selectCategory(catId) {
+      state.category = catId;
+      state.selectedBrandId = null;
+      renderTrends();
+      syncUrl();
+      if (state.isLiveData) loadGenRankData(false);
+    }
 
-      if (existing) {
-        existing.name = user.name;
-        existing.email = user.email || existing.email;
-        existing.picture = user.picture || existing.picture;
-        if (streak > existing.bestStreak) {
-          existing.bestStreak = streak;
-          existing.updatedAt = now;
-          isNewRecord = true;
-        }
-        saveLeaderboard();
-        if (isNewRecord) pushScoreToRemote(existing);
-        return { isNewRecord, entry: existing };
+    function selectBrandFocus(brandId) {
+      state.selectedBrandId = state.selectedBrandId === brandId ? null : brandId;
+      renderTrends();
+      syncUrl();
+    }
+
+    function renderTrends() {
+      renderCategoryChips();
+      document.getElementById("weekBadge").textContent = `측정 주: ${state.weekLabel}`;
+      document.getElementById("dataModeBadge").textContent = state.isLiveData
+        ? "실시간 API 응답 적용됨"
+        : "예시 추이 · API 키 연동 시 자동 갱신";
+
+      const list = [...(state.data[state.category] || [])].sort((a, b) => b.score - a.score);
+      const riser = [...list].sort((a, b) => getDelta(b) - getDelta(a))[0];
+      const dropper = [...list].sort((a, b) => getDelta(a) - getDelta(b))[0];
+
+      if (riser) {
+        const d = getDelta(riser);
+        document.getElementById("kpiRiserName").textContent = riser.name;
+        document.getElementById("kpiRiserDelta").textContent = `${d >= 0 ? "▲ +" : "▼ "}${d}점 (전주 대비) · 출처: GenRank.com`;
+      }
+      if (dropper) {
+        const d = getDelta(dropper);
+        document.getElementById("kpiDropName").textContent = dropper.name;
+        document.getElementById("kpiDropDelta").textContent = `${d >= 0 ? "▲ +" : "▼ "}${d}점 (전주 대비) · 출처: GenRank.com`;
+      }
+
+      document.getElementById("chartTitle").textContent = `${getCatLabel(state.category)} 주간 추천 점수 추이`;
+      document.getElementById("brandListHeading").textContent = `${getCatLabel(state.category)} 추천 브랜드 (${list.length})`;
+      document.getElementById("genrankCatLink").href = `https://www.genrank.com/`;
+
+      document.getElementById("chartLegend").innerHTML = list.map((b, idx) => {
+        const color = CHART_COLORS[idx % CHART_COLORS.length];
+        const active = state.selectedBrandId === b.id ? "active" : "";
+        return `<button class="legend-btn ${active}" type="button" onclick="selectBrandFocus('${b.id}')"><span class="legend-swatch" style="background:${color};"></span>${escapeHtml(b.name)}</button>`;
+      }).join("");
+
+      document.getElementById("mainChartWrap").innerHTML = buildMainChartSvg(list);
+
+      const listWrap = document.getElementById("brandList");
+      if (!list.length) {
+        listWrap.innerHTML = `<div class="bento-card" style="text-align:center;color:var(--ink-muted);">빈 결과입니다. 다른 카테고리를 선택하거나 다시 시도해 주세요.</div>`;
+        return;
+      }
+
+      listWrap.innerHTML = list.map((b, idx) => {
+        const d = getDelta(b);
+        const cls = d > 0 ? "up" : d < 0 ? "down" : "flat";
+        const arrow = d > 0 ? "▲" : d < 0 ? "▼" : "–";
+        const deltaTxt = d > 0 ? `+${d}점` : d < 0 ? `${d}점` : "변동 없음";
+        const selectedCls = state.selectedBrandId === b.id ? "selected" : "";
+        const mapSuffix = state.userCoords ? " (내 위치 기준)" : "";
+
+        return `
+          <article class="brand-card ${selectedCls}" id="brand-${b.id}">
+            <div class="brand-card-top" onclick="selectBrandFocus('${b.id}')" style="cursor:pointer;">
+              <div class="rank-box ${idx === 0 ? "top1" : ""} num">${idx + 1}</div>
+              <div class="brand-main">
+                <div class="brand-name-row">
+                  <span class="brand-name">${escapeHtml(b.name)}</span>
+                  <span class="tag ${d > 0 ? "up" : d < 0 ? "down" : ""}">${d > 0 ? "상승세" : d < 0 ? "하락세" : "보합"}</span>
+                </div>
+                <div class="brand-reason">${escapeHtml(b.reason)}</div>
+              </div>
+              <div class="score-col">
+                <div class="score-val num">${b.score}<span style="font-size:12px;font-weight:700;color:var(--ink-muted);">점</span></div>
+                <div class="delta-badge ${cls} num">${arrow} ${deltaTxt}</div>
+              </div>
+            </div>
+
+            <div class="spark-wrap">
+              <div>
+                <div class="spark-meta">최근 6주 추이 · 측정 주 ${escapeHtml(state.weekLabel)}</div>
+                <div class="spark-meta" style="color:var(--ink-subtle);">출처: GenRank.com</div>
+              </div>
+              ${buildSparkline(b.history, d)}
+            </div>
+
+            <div class="action-grid">
+              <a class="act-btn dark" href="${escapeHtml(b.url)}" target="_blank" rel="noopener noreferrer">공식 사이트 ↗</a>
+              <a class="act-btn blue" href="${getNaverMapUrl(b.mapQuery)}" target="_blank" rel="noopener noreferrer">네이버 지도 근처${mapSuffix}</a>
+              <a class="act-btn" href="${getGoogleMapUrl(b.mapQuery)}" target="_blank" rel="noopener noreferrer">구글 지도 근처</a>
+              <button class="act-btn" type="button" onclick="shareBrandLink('${state.category}','${b.id}','${escapeHtml(b.name)}')">주소 복사</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function shareBrandLink(cat, brandId, name) {
+      const shareUrl = `${location.origin}${location.pathname}?tab=trends&category=${encodeURIComponent(cat)}&brand=${encodeURIComponent(brandId)}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).then(() => showToast(`${name} 주소가 복사됐어요.`)).catch(() => showToast(shareUrl));
       } else {
-        const entry = {
-          id: user.id,
-          name: user.name,
-          email: user.email || "",
-          picture: user.picture || "",
-          bestStreak: streak,
-          updatedAt: now,
-          isSeed: false,
-        };
-        leaderboard.push(entry);
-        isNewRecord = streak > 0;
-        saveLeaderboard();
-        pushScoreToRemote(entry);
-        return { isNewRecord, entry };
+        showToast(`${name} 주소를 주소창에서 복사해 주세요.`);
       }
     }
 
-    function loginUser(userObj) {
-      currentUser = {
-        id: userObj.id,
-        name: String(userObj.name).trim(),
-        email: String(userObj.email || "").trim(),
-        picture: String(userObj.picture || "").trim(),
-        authMode: userObj.authMode || "demo",
-      };
-      safeStorageSet(STORAGE_USER_KEY, JSON.stringify(currentUser));
+    // ====== BRIEFING BOT ======
+    function allBrandsFlat() {
+      const out = [];
+      CATEGORIES.forEach(c => {
+        (state.data[c.id] || []).forEach(b => out.push({ ...b, categoryId: c.id, categoryLabel: c.label }));
+      });
+      return out;
+    }
 
-      // 직전 게스트 기록이 있으면 자동으로 내 계정에 저장
-      if (pendingGuestScore !== null) {
-        upsertScoreForUser(currentUser, pendingGuestScore);
-        pendingGuestScore = null;
+    function appendBotMsg(html, sender = "bot") {
+      const log = document.getElementById("botLog");
+      const div = document.createElement("div");
+      div.className = `msg ${sender}`;
+      div.innerHTML = html;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function initBot() {
+      const log = document.getElementById("botLog");
+      if (log.children.length > 0) return;
+      appendBotMsg(
+        `안녕하세요! <strong>영크크 브리핑 봇</strong>입니다.<br/>브랜드 이름을 적거나 위 추천 질문을 눌러 보세요. 순위 변화, 상승·하락 폭, 공식 링크와 가까운 매장까지 한 번에 정리해 드릴게요.<br/><span style="font-size:11px;color:var(--ink-muted);">출처: GenRank.com · 측정 주 ${escapeHtml(state.weekLabel)}</span>`
+      );
+    }
+
+    function submitBotInput() {
+      const input = document.getElementById("botInput");
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      askBot(text);
+    }
+
+    function askBot(query) {
+      switchTab("bot");
+      appendBotMsg(escapeHtml(query), "user");
+
+      const q = query.toLowerCase();
+      const all = allBrandsFlat();
+
+      // Match specific brand first
+      const matched = all.find(b => q.includes(b.name.toLowerCase().replace(/\s+/g, "")) || q.includes(b.name.toLowerCase()));
+      if (matched) {
+        const d = getDelta(matched);
+        const sign = d > 0 ? `▲ +${d}점 상승세` : d < 0 ? `▼ ${d}점 하락세` : "보합";
+        appendBotMsg(`
+          <strong>${escapeHtml(matched.name)}</strong> (${escapeHtml(matched.categoryLabel)}) 요약입니다.
+          <div class="bot-card-inline">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <strong style="font-size:16px;" class="num">${matched.score}점</strong>
+              <span class="tag ${d > 0 ? "up" : d < 0 ? "down" : ""}">${sign}</span>
+            </div>
+            <div style="font-size:12px;color:var(--ink-muted);margin:6px 0;">${escapeHtml(matched.reason)}</div>
+            <div style="margin:6px 0;">${buildSparkline(matched.history, d)}</div>
+            <div class="action-grid">
+              <a class="act-btn dark" href="${escapeHtml(matched.url)}" target="_blank" rel="noopener noreferrer">공식 링크 ↗</a>
+              <a class="act-btn blue" href="${getNaverMapUrl(matched.mapQuery)}" target="_blank" rel="noopener noreferrer">가까운 매장</a>
+              <button class="act-btn" type="button" onclick="state.category='${matched.categoryId}';state.selectedBrandId='${matched.id}';switchTab('trends');">그래프 보기</button>
+            </div>
+          </div>
+          <div style="font-size:11px;color:var(--ink-muted);margin-top:6px;">출처: GenRank.com · 측정 주 ${escapeHtml(state.weekLabel)}</div>
+        `);
+        return;
       }
 
-      closeModal("loginModal");
-      playSound("correct");
-      showStatusToast(`👋 ${currentUser.name}님 환영합니다!`);
-      renderAuthAndRankUI();
-      if (els.resultScreen.classList.contains("active")) {
-        refreshResultRankUI(false);
+      // Match falling brands
+      if (q.includes("하락") || q.includes("떨어") || q.includes("약세")) {
+        const drops = [...all].sort((a, b) => getDelta(a) - getDelta(b)).slice(0, 3);
+        const cards = drops.map(b => `
+          <div class="bot-card-inline" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div><strong>${escapeHtml(b.name)}</strong> <span style="font-size:11px;color:var(--ink-muted);">${b.categoryLabel}</span></div>
+            <div style="font-weight:800;color:var(--down);" class="num">▼ ${getDelta(b)}점</div>
+          </div>
+        `).join("");
+        appendBotMsg(`이번 주 하락 폭이 큰 브랜드 3곳입니다.${cards}<div class="action-grid" style="margin-top:8px;"><button class="act-btn blue" type="button" onclick="state.category='${drops[0].categoryId}';state.selectedBrandId='${drops[0].id}';switchTab('trends');">그래프로 확인하기</button></div><div style="font-size:11px;color:var(--ink-muted);margin-top:6px;">출처: GenRank.com</div>`);
+        return;
+      }
+
+      // Match category keywords
+      const catHit = CATEGORIES.find(c => q.includes(c.label) || q.includes(c.id) || (c.id === "sports" && q.includes("러닝화")));
+      if (catHit) {
+        const list = [...(state.data[catHit.id] || [])].sort((a, b) => getDelta(b) - getDelta(a));
+        const top = list[0];
+        if (top) {
+          const d = getDelta(top);
+          appendBotMsg(`
+            <strong>${catHit.label}</strong> 카테고리에서 이번 주 상승 폭이 가장 큰 곳은 <strong>${escapeHtml(top.name)}</strong>입니다.
+            <div class="bot-card-inline">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="num" style="font-weight:900;font-size:16px;">${top.score}점</span>
+                <span class="tag ${d > 0 ? "up" : "down"}">${d >= 0 ? "▲ +" : "▼ "}${d}점</span>
+              </div>
+              <div style="font-size:12px;color:var(--ink-muted);margin:6px 0;">${escapeHtml(top.reason)}</div>
+              <div class="action-grid">
+                <a class="act-btn blue" href="${getNaverMapUrl(top.mapQuery)}" target="_blank" rel="noopener noreferrer">가까운 매장 찾기</a>
+                <button class="act-btn" type="button" onclick="state.category='${catHit.id}';state.selectedBrandId='${top.id}';switchTab('trends');">비교 그래프</button>
+              </div>
+            </div>
+            <div style="font-size:11px;color:var(--ink-muted);margin-top:6px;">출처: GenRank.com · 측정 주 ${escapeHtml(state.weekLabel)}</div>
+          `);
+          return;
+        }
+      }
+
+      // Default top risers reply
+      const risers = [...all].sort((a, b) => getDelta(b) - getDelta(a)).slice(0, 3);
+      const cards = risers.map(b => `
+        <div class="bot-card-inline" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div><strong>${escapeHtml(b.name)}</strong> <span style="font-size:11px;color:var(--ink-muted);">${b.categoryLabel}</span></div>
+          <div style="font-weight:800;color:var(--up);" class="num">▲ +${getDelta(b)}점</div>
+        </div>
+      `).join("");
+      appendBotMsg(`전 카테고리 기준 이번 주 급상승 TOP 3를 뽑았습니다.${cards}<div class="action-grid" style="margin-top:8px;"><button class="act-btn blue" type="button" onclick="state.category='${risers[0].categoryId}';state.selectedBrandId='${risers[0].id}';switchTab('trends');">1위 그래프 보기</button></div><div style="font-size:11px;color:var(--ink-muted);margin-top:6px;">출처: GenRank.com</div>`);
+    }
+
+    // ====== RISING PICK MINI GAME ======
+    function nextGameRound() {
+      const cat = CATEGORIES[Math.floor(Math.random() * CATEGORIES.length)];
+      const list = state.data[cat.id] || [];
+      if (list.length < 2) return;
+
+      const sortedByDelta = [...list].sort((a, b) => getDelta(b) - getDelta(a));
+      const a = sortedByDelta[0];
+      const b = sortedByDelta[sortedByDelta.length - 1];
+      const swap = Math.random() > 0.5;
+      state.gamePair = {
+        cat,
+        left: swap ? b : a,
+        right: swap ? a : b,
+        winnerId: getDelta(a) >= getDelta(b) ? a.id : b.id
+      };
+      state.gameAnswered = false;
+      renderGame();
+    }
+
+    function renderGame() {
+      if (!state.gamePair) nextGameRound();
+      const { cat, left, right } = state.gamePair;
+      document.getElementById("gameStreak").textContent = state.streak;
+      document.getElementById("gameBest").textContent = state.bestStreak;
+      document.getElementById("gamePromptCat").textContent = `${cat.label} 카테고리`;
+      document.getElementById("gameWeekLabel").textContent = `측정 주 ${state.weekLabel}`;
+
+      document.getElementById("vsGrid").innerHTML = [left, right].map(item => `
+        <button class="vs-btn" id="vs-${item.id}" type="button" onclick="pickGameAnswer('${item.id}')">
+          <div class="vs-cat">${cat.label}</div>
+          <div class="vs-brand">${escapeHtml(item.name)}</div>
+          <div class="vs-hint">탭해서 선택</div>
+        </button>
+      `).join("");
+
+      document.getElementById("gameResult").innerHTML = "";
+    }
+
+    function pickGameAnswer(brandId) {
+      if (state.gameAnswered) return;
+      state.gameAnswered = true;
+
+      const { cat, left, right, winnerId } = state.gamePair;
+      const isWin = brandId === winnerId;
+      const winner = left.id === winnerId ? left : right;
+      const loser = left.id === winnerId ? right : left;
+
+      document.getElementById(`vs-${winner.id}`).classList.add("correct");
+      if (!isWin) document.getElementById(`vs-${loser.id}`).classList.add("wrong");
+
+      if (isWin) {
+        state.streak += 1;
+        if (state.streak > state.bestStreak) {
+          state.bestStreak = state.streak;
+          writeLS(BEST_KEY, state.bestStreak);
+          saveScoreToSupabase();
+        }
+      } else {
+        state.streak = 0;
+      }
+
+      document.getElementById("gameStreak").textContent = state.streak;
+      document.getElementById("gameBest").textContent = state.bestStreak;
+
+      const wDelta = getDelta(winner);
+      const lDelta = getDelta(loser);
+
+      document.getElementById("gameResult").innerHTML = `
+        <div class="result-box">
+          <div style="font-size:15px;font-weight:900;color:${isWin ? "var(--up)" : "var(--down)"};margin-bottom:4px;">
+            ${isWin ? "정답입니다! 상승 흐름을 정확히 읽었어요." : "아쉽지만 반대쪽이 더 많이 올랐어요."}
+          </div>
+          <div style="font-size:12.5px;color:var(--ink-muted);" class="num">
+            <strong>${escapeHtml(winner.name)}</strong> ${wDelta >= 0 ? "▲ +" : "▼ "}${wDelta}점 (${winner.score}점) vs <strong>${escapeHtml(loser.name)}</strong> ${lDelta >= 0 ? "▲ +" : "▼ "}${lDelta}점 (${loser.score}점)
+          </div>
+          <div style="margin:8px 0;font-size:12px;">근거: ${escapeHtml(winner.reason)} <span style="color:var(--ink-muted);">· 출처: GenRank.com</span></div>
+          <div class="action-grid">
+            <button class="act-btn blue" type="button" onclick="state.category='${cat.id}';state.selectedBrandId='${winner.id}';switchTab('trends');">주간 그래프 보기</button>
+            <a class="act-btn" href="${getNaverMapUrl(winner.mapQuery)}" target="_blank" rel="noopener noreferrer">가까운 매장</a>
+            <button class="act-btn dark" type="button" onclick="nextGameRound()">다음 라운드 →</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // ====== GOOGLE OAUTH 2.0 + SUPABASE TOP 100 ======
+    function parseJwt(token) {
+      const base64Url = token.split(".")[1];
+      const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+      const jsonPayload = decodeURIComponent(atob(base64).split("").map(c => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)).join(""));
+      return JSON.parse(jsonPayload);
+    }
+
+    function updateAuthUI() {
+      const btnText = document.getElementById("authBtnText");
+      const modalTitle = document.getElementById("authModalTitle");
+      const loggedControls = document.getElementById("loggedInControls");
+      const slot = document.getElementById("g_id_signin_slot");
+
+      if (state.user) {
+        btnText.textContent = state.user.name;
+        modalTitle.textContent = `${state.user.name} 님`;
+        document.getElementById("loggedInInfo").textContent = `${state.user.email} · 최고 ${state.bestStreak}연승`;
+        loggedControls.style.display = "flex";
+        slot.style.display = "none";
+      } else {
+        btnText.textContent = "로그인";
+        modalTitle.textContent = "Google 계정으로 로그인";
+        loggedControls.style.display = "none";
+        slot.style.display = "flex";
+      }
+    }
+
+    function openAuthModal() {
+      document.getElementById("authModal").classList.add("open");
+      if (!state.user && window.google && window.google.accounts && window.google.accounts.id) {
+        const slot = document.getElementById("g_id_signin_slot");
+        slot.innerHTML = "";
+        window.google.accounts.id.renderButton(slot, {
+          theme: "outline",
+          size: "large",
+          text: "signin_with",
+          shape: "pill"
+        });
+      }
+    }
+
+    function closeAuthModal() {
+      document.getElementById("authModal").classList.remove("open");
+    }
+
+    function handleCredentialResponse(response) {
+      try {
+        const payload = parseJwt(response.credential);
+        state.user = {
+          id: payload.sub,
+          name: payload.name || "사용자",
+          email: payload.email || "",
+          picture: payload.picture || ""
+        };
+        writeLS(AUTH_STORAGE_KEY, state.user);
+        updateAuthUI();
+        closeAuthModal();
+        showToast(`${state.user.name} 님, 로그인되었습니다.`);
+        if (state.bestStreak > 0) saveScoreToSupabase();
+        fetchLeaderboard();
+      } catch (e) {
+        showToast("로그인 정보를 읽지 못했습니다.");
       }
     }
 
     function logoutUser() {
-      currentUser = null;
-      safeStorageRemove(STORAGE_USER_KEY);
-      closeModal("profileModal");
-      if (window.google && window.google.accounts && window.google.accounts.id) {
-        try {
-          window.google.accounts.id.disableAutoSelect();
-        } catch (e) {}
-      }
-      playSound("tap");
-      showStatusToast("로그아웃되었습니다.");
-      renderAuthAndRankUI();
+      state.user = null;
+      writeLS(AUTH_STORAGE_KEY, null);
+      updateAuthUI();
+      closeAuthModal();
+      showToast("로그아웃했습니다.");
     }
 
-    function initGoogleIdentityServices() {
-      if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_ID.trim()) return;
-      const attemptInit = () => {
-        if (window.google && window.google.accounts && window.google.accounts.id) {
-          try {
-            window.google.accounts.id.initialize({
-              client_id: GOOGLE_CLIENT_ID.trim(),
-              callback: (response) => {
-                const payload = decodeJwtPayload(response.credential);
-                if (payload && payload.sub) {
-                  loginUser({
-                    id: `google_${payload.sub}`,
-                    name: payload.name || payload.email?.split("@")[0] || "Google 사용자",
-                    email: payload.email || "",
-                    picture: payload.picture || "",
-                    authMode: "google",
-                  });
-                }
-              },
-            });
-            const container = document.getElementById("gisButtonContainer");
-            container.classList.remove("hidden");
-            window.google.accounts.id.renderButton(container, {
-              theme: "outline",
-              size: "large",
-              text: "signin_with",
-              shape: "pill",
-              locale: "ko",
-              width: 300,
-            });
-            const notice = document.getElementById("loginModeNotice");
-            notice.className = "mb-3 p-2.5 rounded-xl bg-limeNeon/10 border border-limeNeon/30 text-[11px] text-limeNeon leading-snug";
-            notice.textContent = "실제 Google OAuth 로그인이 활성화되어 있습니다.";
-          } catch (e) {
-            console.warn("GIS 초기화 실패:", e);
-          }
-        }
-      };
-      setTimeout(attemptInit, 500);
-      setTimeout(attemptInit, 1800);
-    }
-
-    /**
-     * =========================================================================
-     * 3. Web Audio API 효과음
-     * =========================================================================
-     */
-    let audioCtx = null;
-    let sfxEnabled = true;
-
-    function getAudioCtx() {
-      if (!audioCtx) {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        if (AudioContext) audioCtx = new AudioContext();
-      }
-      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-      return audioCtx;
-    }
-
-    function playSound(type) {
-      if (!sfxEnabled) return;
+    async function saveScoreToSupabase() {
+      if (!state.user) return;
       try {
-        const ctx = getAudioCtx();
-        if (!ctx) return;
-
-        const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-
-        if (type === "correct") {
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(523.25, now);
-          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.09);
-          osc.frequency.exponentialRampToValueAtTime(1046.5, now + 0.18);
-          gain.gain.setValueAtTime(0.18, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
-          osc.start(now);
-          osc.stop(now + 0.32);
-        } else if (type === "wrong") {
-          osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(210, now);
-          osc.frequency.linearRampToValueAtTime(130, now + 0.28);
-          gain.gain.setValueAtTime(0.12, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
-          osc.start(now);
-          osc.stop(now + 0.36);
-        } else if (type === "tap") {
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(420, now);
-          gain.gain.setValueAtTime(0.08, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
-          osc.start(now);
-          osc.stop(now + 0.07);
-        }
+        const body = {
+          id: state.user.id,
+          name: state.user.name,
+          email: state.user.email,
+          picture: state.user.picture,
+          best_streak: state.bestStreak,
+          updated_at: Date.now()
+        };
+        await fetch(`${LEADERBOARD_API_URL}?on_conflict=id`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: SUPABASE_PUBLISHABLE_KEY,
+            Prefer: "resolution=merge-duplicates,return=minimal"
+          },
+          body: JSON.stringify(body)
+        });
       } catch (e) {}
     }
 
-    /**
-     * =========================================================================
-     * 4. 게임 상태 및 MZ 등급 계산
-     * =========================================================================
-     */
-    const ROUND_TIME_MS = 5000;
-    let allBrands = FALLBACK_BRANDS;
-    let currentStreak = 0;
-    let maxStreak = 0;
-    let lastGameIsNewRecord = false;
-    let currentPair = { A: null, B: null };
-    let isLocked = false;
-    let timerInterval = null;
-    let roundEndTime = 0;
-    let lastMissedInfo = null;
-    let lastPairKey = "";
-
-    function getTierInfo(streak) {
-      if (streak >= 8) {
-        return {
-          title: "AI 그 자체",
-          resultHeadline: "당신의 AI 감각: 영크크 상위 1%",
-          emoji: "🤖",
-          badgeClass: "bg-limeNeon/20 border-limeNeon/60 text-limeNeon badge-glow-lime",
-        };
-      }
-      if (streak >= 5) {
-        const pct = streak >= 7 ? 4 : streak === 6 ? 8 : 15;
-        return {
-          title: "영크크",
-          resultHeadline: `당신의 AI 감각: 영크크 상위 ${pct}%`,
-          emoji: "🔥",
-          badgeClass: "bg-violetNeon/25 border-violetNeon/60 text-violet-200 badge-glow-violet",
-        };
-      }
-      if (streak >= 2) {
-        const pct = streak >= 4 ? 32 : 48;
-        return {
-          title: "평범",
-          resultHeadline: `당신의 AI 감각: 영크크 상위 ${pct}%`,
-          emoji: "🙂",
-          badgeClass: "bg-blue-950/80 border-blue-400/40 text-blue-200",
-        };
-      }
-      return {
-        title: "늙크크",
-        resultHeadline: "늙크크 확정",
-        emoji: "🦕",
-        badgeClass: "bg-zinc-800/90 border-white/15 text-zinc-300",
-      };
-    }
-
-    /**
-     * =========================================================================
-     * 5. DOM 캐싱
-     * =========================================================================
-     */
-    const els = {
-      appFrame: document.getElementById("appFrame"),
-      failStamp: document.getElementById("failStamp"),
-      startScreen: document.getElementById("startScreen"),
-      gameScreen: document.getElementById("gameScreen"),
-      resultScreen: document.getElementById("resultScreen"),
-
-      headerUserBtn: document.getElementById("headerUserBtn"),
-      headerUserAvatar: document.getElementById("headerUserAvatar"),
-      headerUserName: document.getElementById("headerUserName"),
-      openRankingBtn: document.getElementById("openRankingBtn"),
-      headerRankBadge: document.getElementById("headerRankBadge"),
-
-      startLoggedOutBox: document.getElementById("startLoggedOutBox"),
-      startLoggedInBox: document.getElementById("startLoggedInBox"),
-      startGoogleLoginBtn: document.getElementById("startGoogleLoginBtn"),
-      startUserAvatar: document.getElementById("startUserAvatar"),
-      startUserName: document.getElementById("startUserName"),
-      startUserStats: document.getElementById("startUserStats"),
-      startUserRank: document.getElementById("startUserRank"),
-      startRankingBtn: document.getElementById("startRankingBtn"),
-      startTopPreview: document.getElementById("startTopPreview"),
-
-      apiStatusPill: document.getElementById("apiStatusPill"),
-      apiStatusDot: document.getElementById("apiStatusDot"),
-      apiStatusText: document.getElementById("apiStatusText"),
-      footerSourceNote: document.getElementById("footerSourceNote"),
-
-      soundToggleBtn: document.getElementById("soundToggleBtn"),
-      soundIcon: document.getElementById("soundIcon"),
-      startGameBtn: document.getElementById("startGameBtn"),
-
-      gamePlayerEmoji: document.getElementById("gamePlayerEmoji"),
-      gamePlayerName: document.getElementById("gamePlayerName"),
-      gamePlayerRankInfo: document.getElementById("gamePlayerRankInfo"),
-
-      streakCount: document.getElementById("streakCount"),
-      liveTierBadge: document.getElementById("liveTierBadge"),
-      liveTierEmoji: document.getElementById("liveTierEmoji"),
-      liveTierName: document.getElementById("liveTierName"),
-      timerText: document.getElementById("timerText"),
-      timerBar: document.getElementById("timerBar"),
-      categoryBadge: document.getElementById("categoryBadge"),
-
-      cardA: document.getElementById("cardA"),
-      cardB: document.getElementById("cardB"),
-      catA: document.getElementById("catA"),
-      catB: document.getElementById("catB"),
-      nameA: document.getElementById("nameA"),
-      nameB: document.getElementById("nameB"),
-      badgeA: document.getElementById("badgeA"),
-      badgeB: document.getElementById("badgeB"),
-      hintA: document.getElementById("hintA"),
-      hintB: document.getElementById("hintB"),
-      scoreWrapA: document.getElementById("scoreWrapA"),
-      scoreWrapB: document.getElementById("scoreWrapB"),
-      scoreA: document.getElementById("scoreA"),
-      scoreB: document.getElementById("scoreB"),
-      barA: document.getElementById("barA"),
-      barB: document.getElementById("barB"),
-
-      resultRankPill: document.getElementById("resultRankPill"),
-      resultEmoji: document.getElementById("resultEmoji"),
-      resultPlayerLabel: document.getElementById("resultPlayerLabel"),
-      resultTierTitle: document.getElementById("resultTierTitle"),
-      resultStreakText: document.getElementById("resultStreakText"),
-      resultNewRecordBadge: document.getElementById("resultNewRecordBadge"),
-      resultComment: document.getElementById("resultComment"),
-      missedBoxTitle: document.getElementById("missedBoxTitle"),
-      missedCategory: document.getElementById("missedCategory"),
-      missedWinnerName: document.getElementById("missedWinnerName"),
-      missedWinnerScore: document.getElementById("missedWinnerScore"),
-      missedLoserName: document.getElementById("missedLoserName"),
-      missedLoserScore: document.getElementById("missedLoserScore"),
-      resultTop3List: document.getElementById("resultTop3List"),
-      resultOpenFullRankBtn: document.getElementById("resultOpenFullRankBtn"),
-      resultSaveRankLoginBtn: document.getElementById("resultSaveRankLoginBtn"),
-      shareBtn: document.getElementById("shareBtn"),
-      retryBtn: document.getElementById("retryBtn"),
-
-      rankingListContainer: document.getElementById("rankingListContainer"),
-      rankingMySummary: document.getElementById("rankingMySummary"),
-      rankingLoginActionBtn: document.getElementById("rankingLoginActionBtn"),
-
-      profileModalAvatar: document.getElementById("profileModalAvatar"),
-      profileModalName: document.getElementById("profileModalName"),
-      profileModalEmail: document.getElementById("profileModalEmail"),
-      profileModalRank: document.getElementById("profileModalRank"),
-      profileModalBest: document.getElementById("profileModalBest"),
-      profileOpenRankBtn: document.getElementById("profileOpenRankBtn"),
-      logoutBtn: document.getElementById("logoutBtn"),
-
-      demoGoogleLoginForm: document.getElementById("demoGoogleLoginForm"),
-      loginNameInput: document.getElementById("loginNameInput"),
-      loginEmailInput: document.getElementById("loginEmailInput"),
-
-      memeToast: document.getElementById("memeToast"),
-      copyToast: document.getElementById("copyToast"),
-    };
-
-    const GOOGLE_G_SVG = `
-      <svg class="w-3 h-3" viewBox="0 0 24 24" aria-hidden="true">
-        <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
-        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
-        <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
-        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
-      </svg>
-    `;
-
-    function setAvatarElement(el, user, sizeTextClass) {
-      if (!user) return;
-      if (user.picture) {
-        el.innerHTML = `<img src="${escapeHtml(user.picture)}" alt="${escapeHtml(user.name)}" class="w-full h-full object-cover" />`;
-      } else {
-        const initial = (user.name || "U").trim().charAt(0).toUpperCase();
-        el.innerHTML = `<span class="${sizeTextClass} font-black text-white">${escapeHtml(initial)}</span>`;
-        el.className = el.className.replace(/bg-\S+/g, "").trim() + " " + getAvatarColor(user.name);
-      }
-    }
-
-    /**
-     * =========================================================================
-     * 6. 모달 & 인증/랭킹 UI 렌더링
-     * =========================================================================
-     */
-    function openModal(id) {
-      const m = document.getElementById(id);
-      if (m) m.classList.add("active");
-    }
-
-    function closeModal(id) {
-      const m = document.getElementById(id);
-      if (m) m.classList.remove("active");
-    }
-
-    function renderAuthAndRankUI() {
-      const sorted = getSortedLeaderboard();
-      const top1 = sorted[0];
-      const rankInfo = getUserRankInfo(currentUser);
-
-      // 헤더
-      if (currentUser) {
-        els.headerUserName.textContent = currentUser.name;
-        els.headerUserAvatar.className = "w-4 h-4 rounded-full flex items-center justify-center shrink-0 overflow-hidden";
-        setAvatarElement(els.headerUserAvatar, currentUser, "text-[9px]");
-        els.headerRankBadge.textContent = rankInfo && rankInfo.rank ? `${rankInfo.rank}위` : "랭킹";
-      } else {
-        els.headerUserName.textContent = "로그인";
-        els.headerUserAvatar.className = "w-4 h-4 rounded-full bg-white flex items-center justify-center shrink-0 overflow-hidden";
-        els.headerUserAvatar.innerHTML = GOOGLE_G_SVG;
-        els.headerRankBadge.textContent = "랭킹";
-      }
-
-      // 시작 화면 프로필 카드
-      if (currentUser) {
-        els.startLoggedOutBox.classList.add("hidden");
-        els.startLoggedInBox.classList.remove("hidden");
-        els.startUserAvatar.className = "w-10 h-10 rounded-full text-white font-black text-base flex items-center justify-center shrink-0 overflow-hidden border border-limeNeon/60";
-        setAvatarElement(els.startUserAvatar, currentUser, "text-base");
-        els.startUserName.textContent = currentUser.name;
-        if (rankInfo && rankInfo.rank) {
-          els.startUserStats.textContent = `최고 ${rankInfo.bestStreak}연승 · 전체 ${rankInfo.total}명 중`;
-          els.startUserRank.textContent = `${rankInfo.rank}위`;
-        } else {
-          els.startUserStats.textContent = "첫 판을 플레이하고 순위에 올라보세요!";
-          els.startUserRank.textContent = "도전!";
-        }
-      } else {
-        els.startLoggedOutBox.classList.remove("hidden");
-        els.startLoggedInBox.classList.add("hidden");
-      }
-
-      // 시작 화면 랭킹 미리보기
-      if (top1) {
-        els.startTopPreview.textContent = `· 1위 ${top1.name} (${top1.bestStreak}연승)`;
-      } else {
-        els.startTopPreview.textContent = "";
-      }
-
-      // 게임 화면 상단 플레이어 표시
-      if (currentUser) {
-        els.gamePlayerEmoji.textContent = "🟢";
-        els.gamePlayerName.textContent = `${currentUser.name}님`;
-        els.gamePlayerRankInfo.textContent =
-          rankInfo && rankInfo.rank
-            ? `최고 ${rankInfo.bestStreak}연승 · ${rankInfo.rank}위`
-            : "첫 기록 측정 중";
-      } else {
-        els.gamePlayerEmoji.textContent = "👤";
-        els.gamePlayerName.textContent = "게스트";
-        els.gamePlayerRankInfo.textContent = "로그인 시 랭킹 저장";
-      }
-    }
-
-    function getRankMedal(rank) {
-      if (rank === 1) return "🥇";
-      if (rank === 2) return "🥈";
-      if (rank === 3) return "🥉";
-      return `${rank}`;
-    }
-
-    function renderRankingModal() {
-      const sorted = getSortedLeaderboard().slice(0, MAX_RANK_COUNT);
-      const html = sorted
-        .map((entry, index) => {
-          const rank = index + 1;
-          const isMe = currentUser && entry.id === currentUser.id;
-          const tier = getTierInfo(entry.bestStreak);
-          const avatarHtml = entry.picture
-            ? `<img src="${escapeHtml(entry.picture)}" alt="${escapeHtml(entry.name)}" class="w-8 h-8 rounded-full object-cover shrink-0 border border-white/15" />`
-            : `<div class="w-8 h-8 rounded-full ${getAvatarColor(entry.name)} text-white text-xs font-black flex items-center justify-center shrink-0">${escapeHtml((entry.name || "?").charAt(0).toUpperCase())}</div>`;
-
-          return `
-            <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-2xl border ${
-              isMe
-                ? "bg-limeNeon/12 border-limeNeon/60"
-                : "bg-black/35 border-white/10"
-            }">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-7 text-center font-black ${
-                  rank <= 3 ? "text-base" : "text-xs text-zinc-400"
-                } tabular-nums shrink-0">${getRankMedal(rank)}</span>
-                ${avatarHtml}
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5">
-                    <span class="text-sm font-black ${isMe ? "text-limeNeon" : "text-white"} truncate">${escapeHtml(entry.name)}</span>
-                    ${isMe ? `<span class="px-1.5 py-0.5 rounded bg-limeNeon text-ink text-[9px] font-black shrink-0">나</span>` : ""}
-                  </div>
-                  <div class="text-[10px] font-semibold text-zinc-400">${tier.emoji} ${tier.title}</div>
-                </div>
-              </div>
-              <div class="text-right shrink-0">
-                <div class="text-sm font-black ${isMe ? "text-limeNeon" : "text-white"} tabular-nums">${entry.bestStreak}연승</div>
-              </div>
-            </div>
-          `;
-        })
-        .join("");
-
-      els.rankingListContainer.innerHTML = html || `<p class="text-center text-xs text-zinc-400 py-8 leading-relaxed">아직 로그인해 기록을 남긴 사용자가 없습니다.<br/>첫 번째 <span class="text-limeNeon font-bold">1위</span>에 도전해 보세요!</p>`;
-
-      if (currentUser) {
-        const info = getUserRankInfo(currentUser);
-        if (info && info.rank) {
-          els.rankingMySummary.innerHTML = `<span class="text-limeNeon">${escapeHtml(currentUser.name)}</span>님 · <span class="text-white">${info.rank}위</span> (${info.bestStreak}연승)`;
-        } else {
-          els.rankingMySummary.innerHTML = `<span class="text-limeNeon">${escapeHtml(currentUser.name)}</span>님 · 아직 기록 없음`;
-        }
-        els.rankingLoginActionBtn.textContent = "닫기";
-      } else {
-        els.rankingMySummary.textContent = "로그인하면 내 이름과 순위가 저장됩니다";
-        els.rankingLoginActionBtn.textContent = "Google 로그인";
-      }
-    }
-
-    function renderTop3OnResult() {
-      const top3 = getSortedLeaderboard().slice(0, 3);
-      els.resultTop3List.innerHTML = top3
-        .map((entry, idx) => {
-          const rank = idx + 1;
-          const isMe = currentUser && entry.id === currentUser.id;
-          return `
-            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl ${
-              isMe ? "bg-limeNeon/15 border border-limeNeon/40" : "bg-black/30"
-            }">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="text-xs font-black w-5 text-center shrink-0">${getRankMedal(rank)}</span>
-                <span class="font-bold truncate ${isMe ? "text-limeNeon" : "text-zinc-100"}">${escapeHtml(entry.name)}${isMe ? " (나)" : ""}</span>
-              </div>
-              <span class="font-black tabular-nums shrink-0 ${isMe ? "text-limeNeon" : "text-zinc-200"}">${entry.bestStreak}연승</span>
-            </div>
-          `;
-        })
-        .join("");
-    }
-
-    function openProfileModal() {
-      if (!currentUser) {
-        openModal("loginModal");
-        return;
-      }
-      const info = getUserRankInfo(currentUser);
-      els.profileModalAvatar.className = "w-16 h-16 rounded-full text-white font-black text-2xl flex items-center justify-center overflow-hidden border-2 border-limeNeon/70 mb-2.5";
-      setAvatarElement(els.profileModalAvatar, currentUser, "text-2xl");
-      els.profileModalName.textContent = currentUser.name;
-      els.profileModalEmail.textContent = currentUser.email || (currentUser.authMode === "google" ? "Google 계정" : "체험용 Google 로그인");
-      els.profileModalRank.textContent = info && info.rank ? `${info.rank}위` : "-";
-      els.profileModalBest.textContent = info ? `${info.bestStreak}연승` : "0연승";
-      openModal("profileModal");
-    }
-
-    /**
-     * =========================================================================
-     * 7. 화면 전환 및 토스트 유틸리티
-     * =========================================================================
-     */
-    function showScreen(screenEl) {
-      [els.startScreen, els.gameScreen, els.resultScreen].forEach((s) => s.classList.remove("active"));
-      screenEl.classList.add("active");
-    }
-
-    let toastTimeout = null;
-    function showMemeToast(text, isSuccess) {
-      clearTimeout(toastTimeout);
-      els.memeToast.textContent = text;
-      els.memeToast.className =
-        "pointer-events-none fixed left-1/2 bottom-20 z-50 px-5 py-2.5 rounded-full font-black text-sm shadow-2xl whitespace-nowrap toast-active " +
-        (isSuccess ? "bg-limeNeon text-ink" : "bg-danger text-white");
-      els.memeToast.classList.remove("hidden");
-      toastTimeout = setTimeout(() => {
-        els.memeToast.classList.add("hidden");
-        els.memeToast.classList.remove("toast-active");
-      }, 1050);
-    }
-
-    let copyToastTimer = null;
-    function showStatusToast(message) {
-      clearTimeout(copyToastTimer);
-      els.copyToast.textContent = message;
-      els.copyToast.classList.remove("hidden");
-      copyToastTimer = setTimeout(() => els.copyToast.classList.add("hidden"), 2000);
-    }
-
-    function showFailStamp() {
-      els.failStamp.classList.remove("hidden", "stamp-active");
-      void els.failStamp.offsetWidth;
-      els.failStamp.classList.add("stamp-active");
-      setTimeout(() => {
-        els.failStamp.classList.add("hidden");
-        els.failStamp.classList.remove("stamp-active");
-      }, 1100);
-    }
-
-    function updateHud() {
-      els.streakCount.textContent = currentStreak;
-      const tier = getTierInfo(currentStreak);
-      els.liveTierEmoji.textContent = tier.emoji;
-      els.liveTierName.textContent = tier.title;
-      els.liveTierBadge.className =
-        `inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl border text-xs font-extrabold transition-all ${tier.badgeClass}`;
-    }
-
-    function pickRandomPair() {
-      let attempts = 0;
-      while (attempts < 40) {
-        attempts++;
-        const i = Math.floor(Math.random() * allBrands.length);
-        let j = Math.floor(Math.random() * allBrands.length);
-        while (j === i) j = Math.floor(Math.random() * allBrands.length);
-
-        const a = allBrands[i];
-        const b = allBrands[j];
-        const key = [a.name, b.name].sort().join("|");
-
-        if (a.score !== b.score && key !== lastPairKey) {
-          lastPairKey = key;
-          return { A: a, B: b };
-        }
-      }
-      return { A: allBrands[0], B: allBrands[1] };
-    }
-
-    /**
-     * =========================================================================
-     * 8. 타이머 및 게임 루프
-     * =========================================================================
-     */
-    function stopTimer() {
-      if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-      }
-    }
-
-    function startTimer() {
-      stopTimer();
-      roundEndTime = Date.now() + ROUND_TIME_MS;
-
-      timerInterval = setInterval(() => {
-        const remaining = Math.max(0, roundEndTime - Date.now());
-        const pct = (remaining / ROUND_TIME_MS) * 100;
-        els.timerBar.style.width = `${pct}%`;
-        els.timerText.textContent = `${(remaining / 1000).toFixed(1)}s`;
-
-        if (remaining <= 1500) {
-          els.timerText.classList.remove("text-limeNeon");
-          els.timerText.classList.add("text-rose-400");
-          els.timerBar.className = "h-full rounded-full bg-danger transition-[width] duration-75 ease-linear";
-        } else {
-          els.timerText.classList.add("text-limeNeon");
-          els.timerText.classList.remove("text-rose-400");
-          els.timerBar.className = "h-full rounded-full bg-gradient-to-r from-violetNeon via-limeNeon to-limeNeon transition-[width] duration-75 ease-linear";
-        }
-
-        if (remaining <= 0) {
-          stopTimer();
-          handleAnswer("TIMEOUT");
-        }
-      }, 50);
-    }
-
-    function resetCardUI(side, brand) {
-      const card = els[`card${side}`];
-      const badge = els[`badge${side}`];
-      card.className =
-        "brand-card card-in group relative w-full min-h-[152px] p-5 rounded-3xl bg-card border-2 border-cardBorder hover:border-limeNeon/60 active:scale-[0.985] transition-all flex flex-col justify-between text-left overflow-hidden";
-      card.disabled = false;
-
-      els[`cat${side}`].textContent = brand.category;
-      els[`name${side}`].textContent = brand.name;
-
-      badge.classList.add("hidden");
-      badge.textContent = "";
-      els[`hint${side}`].classList.remove("hidden");
-      els[`scoreWrap${side}`].classList.add("hidden");
-      els[`bar${side}`].style.width = "0%";
-    }
-
-    function loadNextRound() {
-      isLocked = false;
-      currentPair = pickRandomPair();
-
-      const matchTitle =
-        currentPair.A.category === currentPair.B.category
-          ? `${currentPair.A.category} 빅매치`
-          : `${currentPair.A.category} vs ${currentPair.B.category}`;
-      els.categoryBadge.textContent = matchTitle;
-
-      resetCardUI("A", currentPair.A);
-      resetCardUI("B", currentPair.B);
-      updateHud();
-      startTimer();
-    }
-
-    function revealScores(winnerSide, pickedSide) {
-      ["A", "B"].forEach((side) => {
-        const brand = currentPair[side];
-        const card = els[`card${side}`];
-        const badge = els[`badge${side}`];
-        const bar = els[`bar${side}`];
-
-        card.disabled = true;
-        els[`hint${side}`].classList.add("hidden");
-        els[`scoreWrap${side}`].classList.remove("hidden");
-        els[`score${side}`].textContent = `${brand.score.toFixed(1)}점`;
-
-        const isWinner = side === winnerSide;
-        const isPickedWrong = pickedSide === side && !isWinner;
-        const barPct = Math.max(20, Math.min(100, brand.score));
-
-        requestAnimationFrame(() => {
-          bar.style.width = `${barPct}%`;
-        });
-
-        if (isWinner) {
-          card.classList.remove("border-cardBorder");
-          card.classList.add("border-limeNeon", "bg-[#192214]");
-          bar.className = "score-bar-fill h-full rounded-full bg-limeNeon";
-          badge.className = "px-2.5 py-1 rounded-full text-[11px] font-black bg-limeNeon text-ink shrink-0";
-          badge.textContent = "AI 픽 👑";
-          badge.classList.remove("hidden");
-        } else if (isPickedWrong) {
-          card.classList.remove("border-cardBorder");
-          card.classList.add("border-danger", "bg-[#251319]");
-          bar.className = "score-bar-fill h-full rounded-full bg-danger";
-          badge.className = "px-2.5 py-1 rounded-full text-[11px] font-black bg-danger text-white shrink-0";
-          badge.textContent = "탈락 💀";
-          badge.classList.remove("hidden");
-        } else {
-          bar.className = "score-bar-fill h-full rounded-full bg-zinc-500";
-          card.classList.add("opacity-80");
-        }
-      });
-    }
-
-    function handleAnswer(pickedSide) {
-      if (isLocked) return;
-      isLocked = true;
-      stopTimer();
-
-      const winnerSide = currentPair.A.score >= currentPair.B.score ? "A" : "B";
-      const loserSide = winnerSide === "A" ? "B" : "A";
-      const isCorrect = pickedSide === winnerSide;
-
-      revealScores(winnerSide, pickedSide);
-
-      if (isCorrect) {
-        currentStreak += 1;
-        if (currentStreak > maxStreak) maxStreak = currentStreak;
-        updateHud();
-        playSound("correct");
-
-        els.appFrame.classList.remove("flash-lime");
-        void els.appFrame.offsetWidth;
-        els.appFrame.classList.add("flash-lime");
-
-        showMemeToast("장원영이네! (+1 연승)", true);
-
-        setTimeout(() => loadNextRound(), 1100);
-      } else {
-        playSound("wrong");
-        els.appFrame.classList.remove("shake");
-        void els.appFrame.offsetWidth;
-        els.appFrame.classList.add("shake");
-
-        showFailStamp();
-
-        lastMissedInfo = {
-          category:
-            currentPair.A.category === currentPair.B.category
-              ? currentPair.A.category
-              : `${currentPair.A.category} vs ${currentPair.B.category}`,
-          winner: currentPair[winnerSide],
-          loser: currentPair[loserSide],
-          timeout: pickedSide === "TIMEOUT",
-        };
-
-        setTimeout(() => showResultScreen(), 1250);
-      }
-    }
-
-    /**
-     * =========================================================================
-     * 9. 결과 화면 및 클립보드 복사
-     * =========================================================================
-     */
-    function refreshResultRankUI(showNewRecord) {
-      if (currentUser) {
-        const info = getUserRankInfo(currentUser);
-        els.resultPlayerLabel.textContent = `${currentUser.name}님의 AI 감각`;
-        els.resultRankPill.textContent = info && info.rank ? `🏆 랭킹 ${info.rank}위` : "🏆 랭킹 -위";
-        els.resultSaveRankLoginBtn.classList.add("hidden");
-      } else {
-        els.resultPlayerLabel.textContent = "게스트님의 AI 감각";
-        els.resultRankPill.textContent = "🏆 미등록 (게스트)";
-        els.resultSaveRankLoginBtn.classList.remove("hidden");
-      }
-
-      if (showNewRecord) {
-        els.resultNewRecordBadge.classList.remove("hidden");
-      } else {
-        els.resultNewRecordBadge.classList.add("hidden");
-      }
-      renderTop3OnResult();
-    }
-
-    function showResultScreen() {
-      const tier = getTierInfo(maxStreak);
-      els.resultEmoji.textContent = tier.emoji;
-      els.resultTierTitle.textContent = tier.resultHeadline;
-      els.resultStreakText.textContent = `이번 ${maxStreak}연승`;
-      els.resultComment.textContent = "아, 이런 걸로 피곤하고 싶지 않다...";
-
-      lastGameIsNewRecord = false;
-      if (currentUser) {
-        const saveRes = upsertScoreForUser(currentUser, maxStreak);
-        lastGameIsNewRecord = saveRes.isNewRecord;
-        pendingGuestScore = null;
-      } else {
-        pendingGuestScore = maxStreak;
-      }
-
-      renderAuthAndRankUI();
-      refreshResultRankUI(lastGameIsNewRecord);
-
-      if (lastMissedInfo) {
-        els.missedBoxTitle.textContent = lastMissedInfo.timeout
-          ? "⏰ 시간 초과로 놓친 대결"
-          : "💥 가장 헷갈렸던 대결";
-        els.missedCategory.textContent = lastMissedInfo.category;
-        els.missedWinnerName.textContent = lastMissedInfo.winner.name;
-        els.missedWinnerScore.textContent = `${lastMissedInfo.winner.score.toFixed(1)}점`;
-        els.missedLoserName.textContent = lastMissedInfo.loser.name;
-        els.missedLoserScore.textContent = `${lastMissedInfo.loser.score.toFixed(1)}점`;
-      }
-
-      showScreen(els.resultScreen);
-    }
-
-    function copyShareText() {
-      const tier = getTierInfo(maxStreak);
-      const displayName = currentUser ? `${currentUser.name}님` : "게스트";
-      const info = getUserRankInfo(currentUser);
-      const rankLine = currentUser && info && info.rank ? `🏆 현재 랭킹: ${info.rank}위 (최고 ${info.bestStreak}연승)` : "";
-      const matchSummary = lastMissedInfo
-        ? `${lastMissedInfo.winner.name}(${lastMissedInfo.winner.score.toFixed(1)}점) vs ${lastMissedInfo.loser.name}(${lastMissedInfo.loser.score.toFixed(1)}점)`
-        : "-";
-
-      const lines = [
-        "[영크크 vs 늙크크 판독기]",
-        `👤 ${displayName}`,
-        `${tier.emoji} ${tier.resultHeadline}`,
-        `🔥 이번 기록: ${maxStreak}연승`,
-        ...(rankLine ? [rankLine] : []),
-        `💥 헷갈린 대결: ${matchSummary}`,
-        "아, 이런 걸로 피곤하고 싶지 않다...",
-        "너도 GenRank AI 감각 테스트해보기 👉 #GenRank",
-      ];
-
-      const textarea = document.createElement("textarea");
-      textarea.value = lines.join("\n");
-      textarea.style.position = "fixed";
-      textarea.style.opacity = "0";
-      document.body.appendChild(textarea);
-      textarea.focus();
-      textarea.select();
-
+    async function fetchLeaderboard() {
+      const wrap = document.getElementById("leaderboardList");
+      wrap.innerHTML = `<div class="bento-card" style="text-align:center;color:var(--ink-muted);font-size:13px;">실시간 TOP 100을 불러오는 중...</div>`;
       try {
-        document.execCommand("copy");
-        playSound("correct");
-        showStatusToast("✅ 결과 텍스트가 복사됐어요!");
-      } catch (e) {
-        console.warn("복사 실패:", e);
-      } finally {
-        document.body.removeChild(textarea);
-      }
-    }
-
-    /**
-     * =========================================================================
-     * 10. 이벤트 바인딩 및 초기화
-     * =========================================================================
-     */
-    function startGame() {
-      getAudioCtx();
-      playSound("tap");
-      currentStreak = 0;
-      maxStreak = 0;
-      lastMissedInfo = null;
-      renderAuthAndRankUI();
-      showScreen(els.gameScreen);
-      loadNextRound();
-    }
-
-    function openRankingModal() {
-      playSound("tap");
-      renderRankingModal();
-      openModal("rankingModal");
-    }
-
-    els.startGameBtn.addEventListener("click", startGame);
-    els.retryBtn.addEventListener("click", startGame);
-    els.shareBtn.addEventListener("click", copyShareText);
-    els.cardA.addEventListener("click", () => handleAnswer("A"));
-    els.cardB.addEventListener("click", () => handleAnswer("B"));
-
-    els.headerUserBtn.addEventListener("click", () => {
-      playSound("tap");
-      if (currentUser) openProfileModal();
-      else openModal("loginModal");
-    });
-
-    els.startGoogleLoginBtn.addEventListener("click", () => {
-      playSound("tap");
-      openModal("loginModal");
-    });
-
-    els.resultSaveRankLoginBtn.addEventListener("click", () => {
-      playSound("tap");
-      openModal("loginModal");
-    });
-
-    els.openRankingBtn.addEventListener("click", openRankingModal);
-    els.startRankingBtn.addEventListener("click", openRankingModal);
-    els.resultOpenFullRankBtn.addEventListener("click", openRankingModal);
-
-    els.profileOpenRankBtn.addEventListener("click", () => {
-      closeModal("profileModal");
-      openRankingModal();
-    });
-
-    els.logoutBtn.addEventListener("click", logoutUser);
-
-    els.rankingLoginActionBtn.addEventListener("click", () => {
-      if (currentUser) {
-        closeModal("rankingModal");
-      } else {
-        closeModal("rankingModal");
-        openModal("loginModal");
-      }
-    });
-
-    // 모달 닫기 버튼 & 백드롭 클릭
-    document.querySelectorAll("[data-close-modal]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        closeModal(btn.getAttribute("data-close-modal"));
-      });
-    });
-
-    document.querySelectorAll(".modal-overlay").forEach((overlay) => {
-      overlay.addEventListener("click", (e) => {
-        if (e.target === overlay) overlay.classList.remove("active");
-      });
-    });
-
-    // 체험용 Google 로그인 폼
-    els.demoGoogleLoginForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const name = els.loginNameInput.value.trim();
-      if (!name) return;
-      const email = els.loginEmailInput.value.trim();
-      const slug = email ? email.toLowerCase() : name.toLowerCase();
-      loginUser({
-        id: `demo_${slug}`,
-        name,
-        email: email || `${name}@gmail.com`,
-        picture: "",
-        authMode: "demo",
-      });
-      els.demoGoogleLoginForm.reset();
-    });
-
-    // 빠른 체험 계정 버튼
-    document.querySelectorAll(".quick-login-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const name = btn.getAttribute("data-quick-name");
-        const email = btn.getAttribute("data-quick-email");
-        loginUser({
-          id: `demo_${email}`,
-          name,
-          email,
-          picture: "",
-          authMode: "demo",
+        const res = await fetch(`${LEADERBOARD_API_URL}?select=id,name,picture,best_streak,updated_at&order=best_streak.desc,updated_at.asc&limit=100`, {
+          headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Accept: "application/json" }
         });
-      });
-    });
-
-    els.soundToggleBtn.addEventListener("click", () => {
-      sfxEnabled = !sfxEnabled;
-      els.soundIcon.textContent = sfxEnabled ? "🔊" : "🔇";
-      if (sfxEnabled) playSound("tap");
-    });
-
-    window.addEventListener("DOMContentLoaded", async () => {
-      loadAuthAndBoard();
-      renderAuthAndRankUI();
-      initGoogleIdentityServices();
-      syncRemoteLeaderboard();
-
-      const result = await fetchGenRankBrands();
-      allBrands = result.items;
-
-      if (result.source === "live") {
-        els.apiStatusDot.className = "inline-block w-1.5 h-1.5 rounded-full bg-limeNeon shadow-[0_0_8px_#C8FF00]";
-        els.apiStatusText.textContent = "LIVE API 연동";
-        els.apiStatusPill.className =
-          "inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-limeNeon/15 border border-limeNeon/50 text-limeNeon text-[11px] font-bold mb-4";
-        els.footerSourceNote.textContent = "GPT · Gemini · Claude · 네이버 AI 브리핑 평균 (LIVE)";
-      } else {
-        els.apiStatusDot.className = "inline-block w-1.5 h-1.5 rounded-full bg-amber-400";
-        els.apiStatusText.textContent = "DEMO 데이터 모드";
-        els.footerSourceNote.textContent = "GPT · Gemini · Claude · 네이버 AI 브리핑 평균 (DEMO)";
+        if (!res.ok) throw new Error("LB_ERR");
+        const rows = await res.json();
+        state.leaderboard = Array.isArray(rows) ? rows : [];
+        if (!state.leaderboard.length) {
+          wrap.innerHTML = `<div class="bento-card" style="text-align:center;color:var(--ink-muted);font-size:13px;">아직 등록된 기록이 없습니다. Google 로그인 후 첫 기록을 남겨 보세요.</div>`;
+          return;
+        }
+        wrap.innerHTML = state.leaderboard.map((row, idx) => `
+          <div class="rank-row">
+            <div class="rank-num ${idx < 3 ? "podium" : ""} num">${idx + 1}</div>
+            <div class="rank-user">
+              ${row.picture ? `<img class="avatar-dot" src="${escapeHtml(row.picture)}" alt="" />` : `<span class="avatar-dot">${escapeHtml((row.name || "U")[0])}</span>`}
+              <span class="rank-name">${escapeHtml(row.name || "익명")}</span>
+            </div>
+            <div class="rank-streak num">${Number(row.best_streak || 0)}연승</div>
+          </div>
+        `).join("");
+      } catch (e) {
+        wrap.innerHTML = `<div class="bento-card" style="text-align:center;color:var(--down);font-size:13px;">리더보드를 불러오지 못했습니다. 잠시 후 새로고침을 눌러 주세요.</div>`;
       }
+    }
+
+    // ====== TABS & BOOT ======
+    function switchTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(`view-${tab}`).classList.add("active");
+      document.querySelectorAll(".nav-item").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      if (tab === "bot") initBot();
+      if (tab === "game") renderGame();
+      if (tab === "ranking") fetchLeaderboard();
+      syncUrl();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function renderAll() {
+      renderTrends();
+      if (state.tab === "bot") initBot();
+      if (state.tab === "game") renderGame();
+      updateAuthUI();
+    }
+
+    window.addEventListener("load", () => {
+      state.user = readLS(AUTH_STORAGE_KEY, null);
+      state.bestStreak = Number(readLS(BEST_KEY, 0)) || 0;
+      readInitialUrl();
+      renderAll();
+      switchTab(state.tab);
+
+      if (window.google && window.google.accounts && window.google.accounts.id) {
+        window.google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: handleCredentialResponse
+        });
+      }
+
+      loadGenRankData(false);
     });
   </script>
 </body>

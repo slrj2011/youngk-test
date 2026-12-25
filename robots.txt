@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mellifluous-lokum-57dbd9.netlify.app/sitemap.xml
